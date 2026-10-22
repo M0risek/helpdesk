@@ -61,9 +61,11 @@ npm.cmd --prefix frontend run test:integration
 npm.cmd run build
 ```
 
-Frontend: 20 testów komponentów i komunikacji API. Backend: 29 testów uwierzytelniania, reguł i API. Test integracyjny uruchamia własne serwery na wolnych portach i sprawdza przepływ frontend → backend → Oracle, w tym CRUD, uprawnienia, filtry i równoczesny zapis; tworzy i usuwa wyłącznie własne zgłoszenia, konta oraz sesje testowe.
+Frontend: 22 testy komponentów i komunikacji API. Backend: 29 testów uwierzytelniania, reguł i API. Test integracyjny uruchamia własne serwery na wolnych portach i sprawdza przepływ frontend → backend → Oracle, w tym CRUD, uprawnienia, filtry i równoczesny zapis; tworzy i usuwa wyłącznie własne zgłoszenia, konta oraz sesje testowe.
 
 Testy komponentów korzystają z DOM w jsdom. Test integracyjny działa przez HTTP. Wygląd na komputerze i telefonie wymaga jeszcze ręcznej kontroli w przeglądarce, zgodnie z protokołem odbioru.
+
+Ponowna kontrola 22.10.2026: testy, obie integracje Oracle i build przeszły; audyt npm nie zgłosił podatności. Poprawiono limity formularza dla znaków Unicode. Szczegóły i dalsze zadania: [raport QA-01](docs/review-2026-10-22.md).
 
 ## Uruchomienie i dokumentacja
 

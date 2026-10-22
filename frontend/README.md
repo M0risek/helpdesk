@@ -67,6 +67,8 @@ Sprawdzenie 2026-10-12:
 
 Test integracyjny korzysta z `backend/.env` i bibliotek backendu. Wymaga zainstalowanych zależności obu części oraz lokalnego, przygotowanego Oracle. Uruchamia własne serwery na wolnych portach i zamyka je po teście. Nie uruchamiaj go na produkcyjnej bazie.
 
+Ponowna kontrola 22.10.2026: 22 testy frontendu, integracja HTTP i build przeszły. Dwa nowe testy odtwarzają problem limitów znaków Unicode; poprawiono formularz tak, aby limit i licznik były zgodne z API. Pełny wynik oraz ograniczenia testu przeglądarkowego: [raport QA-01](../docs/review-2026-10-22.md).
+
 Podgląd wersji zbudowanej:
 
 ```powershell

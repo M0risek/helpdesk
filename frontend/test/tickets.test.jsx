@@ -126,3 +126,41 @@ test('Wygaśnięcie sesji na liście wraca do logowania zamiast pokazywać pust�
   expect(client.resetSession).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('status').textContent).toContain('Twoja sesja wygasła');
 });
+
+test('Unicode: formularz przyjmuje pełne limity emoji, a zbyt długi opis zachowuje i odrzuca przed zapisem', async () => {
+  const client = fakeClient(); const user = userEvent.setup(); open(client, '/tickets/new');
+  const title = await screen.findByLabelText('Tytuł zgłoszenia');
+  await user.click(title);
+  await user.paste('🔧'.repeat(200));
+  expect([...title.value].length).toBe(200);
+  expect(title.value.endsWith('🔧')).toBe(true);
+  const description = screen.getByLabelText('Opis problemu');
+  await user.click(description);
+  await user.paste('🔧'.repeat(5001));
+  expect([...description.value].length).toBe(5001);
+  expect(description.value.endsWith('🔧')).toBe(true);
+  await user.selectOptions(screen.getByLabelText('Kategoria sprzętu'), '1');
+  await user.click(screen.getByRole('button', { name: 'Wyślij zgłoszenie' }));
+  expect(screen.getByText('Opis powinien mieć od 10 do 5000 znaków.')).toBeTruthy();
+  expect(client.createTicket).not.toHaveBeenCalled();
+  expect([...description.value].length).toBe(5001);
+  await user.clear(description);
+  await user.paste('🔧'.repeat(5000));
+  expect(screen.getByText('5000 / 5000')).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Wyślij zgłoszenie' }));
+  await waitFor(() => expect(client.createTicket).toHaveBeenCalledTimes(1));
+  expect(client.createTicket.mock.lastCall[0].title).toBe('🔧'.repeat(200));
+  expect(client.createTicket.mock.lastCall[0].description).toBe('🔧'.repeat(5000));
+});
+
+test('Unicode: wyszukiwanie dopuszcza 100 pełnych znaków i wysyła je w filtrze', async () => {
+  const client = fakeClient(); const user = userEvent.setup(); open(client, '/tickets');
+  await screen.findByRole('heading', { name: initial.title });
+  const search = screen.getByLabelText('Szukaj zgłoszenia');
+  await user.click(search);
+  await user.paste('🔧'.repeat(100));
+  expect([...search.value].length).toBe(100);
+  expect(search.value.endsWith('🔧')).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Filtruj' }));
+  await waitFor(() => expect(client.tickets.mock.lastCall[0].search).toBe('🔧'.repeat(100)));
+});

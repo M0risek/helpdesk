@@ -1,13 +1,13 @@
 # Odbiór i powiązanie wymagań z testami
 
-Stan 12.10.2026. Ta macierz łączy [SRS](requirements.md), istniejący kod i dowody APP-04. Dokumentacja DOC-01 nie zmienia zachowania aplikacji. Wyniki automatyczne pochodzą z opisanego w APP-04 sprawdzenia; kontrola ręczna nie została jeszcze wykonana.
+Stan 22.10.2026. Ta macierz łączy [SRS](requirements.md), istniejący kod i dowody APP-04/QA-01. Testy automatyczne ponownie przeszły 22.10.2026; frontend ma dwa dodatkowe testy Unicode. Student potwierdził podstawowy scenariusz obu ról, a pełny protokół ręczny pozostaje do uzupełnienia. Szczegóły i ograniczenia: [raport QA-01](review-2026-10-22.md).
 
 ## Dowody automatyczne
 
-| Dowód | Zakres i rzeczywisty wynik APP-04 | Polecenie z `helpdesk` |
+| Dowód | Zakres i wynik ponownego sprawdzenia 22.10.2026 | Polecenie z `helpdesk` |
 |---|---|---|
 | A1 | 29 testów backendu: konfiguracja, hasła, sesje, reguły, HTTP; przeszły | `npm.cmd --prefix backend test` |
-| A2 | 20 testów React/API w jsdom; przeszły | `npm.cmd --prefix frontend test` |
+| A2 | 22 testy React/API w jsdom, w tym dwa nowe testy limitów Unicode; przeszły | `npm.cmd --prefix frontend test` |
 | A3 | HTTP Vite → Express → Oracle, CRUD, role, CSRF, filtry, Unicode i równoczesny zapis; przeszedł | `npm.cmd --prefix frontend run test:integration` |
 | A4 | Logowanie i trwałe sesje między dwoma serwerami, unieważnienie/wygaśnięcie; przeszedł | `npm.cmd --prefix backend run test:oracle` |
 | A5 | Produkcyjny build frontendu; przeszedł | `npm.cmd run build` |
@@ -52,7 +52,7 @@ Pliki testów są dowodem wykonywalnym. Nazwy FR pochodzą z SRS; wcześniejsze 
 
 ## Protokół ręczny do wypełnienia
 
-Uruchom lokalną aplikację według [README](../README.md#uruchomienie-na-komputerze-projektu). Użyj własnych danych demonstracyjnych: klient A, klient B i pracownik. Pracownika utwórz przez CLI, a klientów przez formularz. Nie wpisuj haseł do raportu. Wszystkie wyniki poniżej są **niewykonane** do chwili rzeczywistego sprawdzenia.
+Uruchom lokalną aplikację według [README](../README.md#uruchomienie-na-komputerze-projektu). Użyj własnych danych demonstracyjnych: klient A, klient B i pracownik. Pracownika utwórz przez CLI, a klientów przez formularz. Nie wpisuj haseł do raportu. Podstawową obsługę zgłoszeń i przyjmowanie przez pracownika student potwierdził w rozmowie 12.10.2026. W tabeli odnotowano to częściowo; pozostałych wariantów nie uznajemy za sprawdzone bez potwierdzenia.
 
 Wykonawca: ______; data: ______; system: ______; wersja commita: ______; adres środowiska: ______.
 
@@ -60,9 +60,9 @@ Wykonawca: ______; data: ______; system: ______; wersja commita: ______; adres �
 |---|---|---|---|
 | M01 | Zarejestruj A; sprawdź niezgodne hasła i duplikat e-maila; zaloguj poprawnie i błędnym hasłem | Błędy czytelne; poprawna próba otwiera konto CLIENT | Niewykonane |
 | M02 | Odczytaj profil, odśwież stronę, wyloguj, użyj chronionego adresu | Sesja odtworzona; po wylogowaniu wymagany login | Niewykonane |
-| M03 | Jako A odfiltruj kategorię, dodaj zgłoszenie, popraw opis; dodaj drugie, anuluj usunięcie, następnie potwierdź | Treść zgodna z zapisem; anulowanie nic nie usuwa; potwierdzenie usuwa tylko drugie | Niewykonane |
+| M03 | Jako A odfiltruj kategorię, dodaj zgłoszenie, popraw opis; dodaj drugie, anuluj usunięcie, następnie potwierdź | Treść zgodna z zapisem; anulowanie nic nie usuwa; potwierdzenie usuwa tylko drugie | Częściowo: obsługa zgłoszeń potwierdzona przez studenta 12.10; pełne warianty filtrów/edycji/usuwania do potwierdzenia |
 | M04 | Zaloguj B i otwórz adres szczegółów pierwszego zgłoszenia A | Brak dostępu; 404, bez danych A | Niewykonane |
-| M05 | Pracownik przypisuje pierwsze do siebie, zaczyna i zamyka; A odczytuje status | Statusy kolejno, rzeczywiste liczniki; A nie może edytować/usunąć rozpoczętego | Niewykonane |
+| M05 | Pracownik przypisuje pierwsze do siebie, zaczyna i zamyka; A odczytuje status | Statusy kolejno, rzeczywiste liczniki; A nie może edytować/usunąć rozpoczętego | Częściowo: przyjmowanie zgłoszeń potwierdzone przez studenta 12.10; zamknięcie i wszystkie warianty uprawnień do potwierdzenia |
 | M06 | Sprawdź wyszukiwanie, kategorię, status, reset i strony; pracownik także „Moje”/„Nieprzypisane” | Wynik zgodny z filtrami, pusty wynik opisany; filtr wraca na stronę 1 | Niewykonane |
 | M07 | Otwórz jedno NEW w dwóch kartach, zapisz w pierwszej, potem w drugiej | Druga ma konflikt, nie nadpisuje; odświeżenie pobiera nową wersję | Niewykonane |
 | M08 | Sprawdź komunikaty błędnych pól, przycisk podczas zapisu i ponowienie po błędzie | Fokus/komunikaty czytelne; szkic pozostaje; sesja wygasła wymaga logowania | Niewykonane |
