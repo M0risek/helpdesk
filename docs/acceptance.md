@@ -48,7 +48,7 @@ Pliki testów są dowodem wykonywalnym. Nazwy FR pochodzą z SRS; wcześniejsze 
 | NFR-08 | Pliki lock i instrukcje istnieją | Odtworzenie na czystym środowisku i zapis wyniku |
 | NFR-09 | Błędy API i zachowanie szkicu sprawdzone | M08; bez celowego zatrzymywania usług innych zajęć |
 | NFR-10 | Brak zdalnego wdrożenia | Hosting, HTTPS, CI/CD, kontrola działania, kopia/odtworzenie |
-| NFR-11 | SRS/UML/ERD/plan i techniczne opisy istnieją | Instrukcja użytkownika/FAQ, API do importu, wdrożenie/utrzymanie, aktualizacja Trello |
+| NFR-11 | SRS/UML/ERD/plan, instrukcja użytkownika/FAQ oraz OpenAPI i kolekcja Postmana istnieją; [sprawdzenie DOC-02](api/verification.md) przeszło | Przegląd instrukcji przez lidera, procedury wdrożenia/utrzymania i aktualizacja Trello |
 
 ## Protokół ręczny do wypełnienia
 
@@ -86,7 +86,9 @@ Wpisz „OK”, „Błąd” albo „Nie dotyczy” z uzasadnieniem. Błąd otrz
 - [ ] Role umowne i harmonogram są zaakceptowane; dokładny ostatni zjazd uzupełniony, gdy będzie znany.
 - [ ] Protokoły ręczne mają rzeczywiste wyniki; błędy zamknięte lub opisane.
 - [ ] Raport wydajności i przeglądu bezpieczeństwa uzupełniony.
-- [ ] Instrukcja użytkownika/FAQ, API do importu, procedury wdrożenia i utrzymania kompletne.
+- [x] Przygotowano instrukcję użytkownika/FAQ oraz API do importu; walidacja i scenariusz kolekcji przeszły w DOC-02.
+- [ ] Lider przejrzał instrukcję i dokumentację API oraz zapisał wynik przeglądu.
+- [ ] Procedury wdrożenia i utrzymania kompletne.
 - [ ] Aplikacja zdalna, CI/CD, monitoring i odtworzenie sprawdzone.
 - [ ] Repozytorium i Trello aktualne; demonstracja przygotowana.
 

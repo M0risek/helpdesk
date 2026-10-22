@@ -105,3 +105,31 @@ Adresy zbudowano z odczytanych lokalnych hashy i wskazanego repozytorium. Obecno
 6. Zaznacz punkt wysłania i dołączenia linku. Po przeczytaniu dokumentów dopisz wynik przeglądu i przenieś kartę do „Gotowe”, jeśli nie ma poprawek.
 
 Power-Up GitHub jest już widoczny na kartach ze zrzutu, więc nie trzeba ponownie go konfigurować, aby dodać zwykły link. Status w Trello i commit dotyczą tego samego rezultatu; nie muszą mieć identycznej liczby kart i commitów.
+
+## Kolejny etap — DOC-02, 22.10.2026
+
+Dodaj kartę **DOC-02: Instrukcja użytkownika, FAQ i API** do **Do sprawdzenia**. Jeśli masz już kartę o tym zakresie, uzupełnij istniejącą. Przypisz siebie; rola umowna Z1, konsultacja Z3/Z4.
+
+Opis do wklejenia:
+
+```text
+Dokumentacja użytkownika obu ról, FAQ i specyfikacja API do importu.
+Pliki: docs/user-guide.md oraz docs/api/.
+OpenAPI opisuje 15 operacji. Kolekcja Postmana zawiera 24 żądania
+z obsługą cookie, CSRF i wersji zgłoszeń.
+Walidacja i test Newman → Express → Oracle: 24 żądania, 42 asercje, 0 błędów.
+Do wykonania: przegląd instrukcji przez lidera i dołączenie wysłanego commita.
+```
+
+Checklista:
+
+- [x] Instrukcja klienta: konto, zgłoszenia, filtry, edycja i usunięcie.
+- [x] Instrukcja pracownika: przypisanie, rozpoczęcie i zamknięcie.
+- [x] FAQ i wyjaśnienie komunikatów.
+- [x] OpenAPI: wszystkie 15 operacji, formularze, odpowiedzi, role i błędy.
+- [x] Kolekcja Postmana: 24 żądania i skrypty tokenu/wersji.
+- [x] Walidacja i wykonanie kolekcji na lokalnym Oracle; własne dane testowe usunięte.
+- [ ] Lider przeczytał instrukcję i dokumentację API, zapisał wynik przeglądu.
+- [ ] Commit DOC-02 wysłany i adres dołączony do karty.
+
+Proponowany opis commita: **DOC-02: Dodano instrukcję użytkownika i dokumentację API**. Po **Commit → Push origin** skopiuj adres nowego commita i dodaj go do tej karty. Po rzeczywistym przeglądzie i ewentualnych poprawkach przenieś ją do „Gotowe”. Przygotowanie DOC-02 nie zastępuje osobnej karty pełnego testu przeglądarkowego ani wdrożenia.

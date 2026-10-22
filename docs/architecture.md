@@ -66,7 +66,7 @@ Trzy indeksy dla FK zgłoszeń wspomagają odczyt po kategorii, kliencie i praco
 
 ## Kontrakt API i przepływ zapisu
 
-API używa HTTP i JSON. Odczyty są GET, utworzenie POST, zmiana PATCH, usunięcie DELETE. Sesja jest przekazywana przez cookie `helpdesk.sid`; operacje zapisu wymagają nagłówka `X-CSRF-Token`. Szczegółowe trasy, przykłady i błędy znajdują się w [opisie kont](authentication.md), [opisie zgłoszeń](tickets.md) i [backendzie](../backend/README.md). Specyfikacja w formacie do importu do Postmana/Swaggera pozostaje kolejnym zadaniem.
+API używa HTTP i JSON. Odczyty są GET, utworzenie POST, zmiana PATCH, usunięcie DELETE. Sesja jest przekazywana przez cookie `helpdesk.sid`; operacje zapisu wymagają nagłówka `X-CSRF-Token`. Szczegółowe trasy, przykłady i błędy znajdują się w [opisie kont](authentication.md), [opisie zgłoszeń](tickets.md) i [backendzie](../backend/README.md). W DOC-02 dodano [specyfikację OpenAPI i kolekcję Postmana](api/README.md), zweryfikowane na rzeczywistym API i Oracle.
 
 PATCH/DELETE korzystają z jednej transakcji: dostępny rekord jest blokowany przez `FOR UPDATE WAIT 3`, wersja i stan są sprawdzane, następnie następuje zapis i COMMIT. Błąd powoduje ROLLBACK. `revision` odpowiada tekstowi UTC z `updated_at` z dokładnością do mikrosekund; frontend przesyła go bez konwersji. Nieaktualna wersja daje 409. [Diagram sekwencji](use-cases.md#sekwencje) pokazuje zapis pracownika.
 

@@ -1,11 +1,13 @@
 # Dokumentacja projektu HelpDesk
 
-Wersja dokumentacji: 0.6, stan na 22.10.2026. Aplikacja obsługuje klientów i pracowników serwisu komputerowego. Dokumentacja jest rozwijana wraz z projektem; poniższy wykaz pokazuje wykonane elementy i prace pozostałe do zaliczenia.
+Wersja dokumentacji: 0.7, stan na 22.10.2026. Aplikacja obsługuje klientów i pracowników serwisu komputerowego. Dokumentacja jest rozwijana wraz z projektem; poniższy wykaz pokazuje wykonane elementy i prace pozostałe do zaliczenia.
 
 ## Od czego zacząć
 
 | Dokument | Zawartość |
 |---|---|
+| [Instrukcja użytkownika i FAQ](user-guide.md) | Rejestracja, klient, pracownik, obieg zgłoszenia, komunikaty i uruchomienie lokalne |
+| [OpenAPI i kolekcja Postmana](api/README.md) | Kontrakt 15 operacji i gotowy scenariusz 24 żądań; import, cookie/CSRF i zmienne |
 | [SRS: specyfikacja wymagań](requirements.md) | Cel, zakres, role, wymagania funkcjonalne i niefunkcjonalne, kryteria odbioru |
 | [Plan projektu i zespołu](project-plan.md) | Zespół umowny, odpowiedzialności, harmonogram 9 zjazdów, plan nadrobienia, ryzyka |
 | [Architektura i baza danych](architecture.md) | Trzy warstwy, organizacja kodu, model danych, ERD i decyzje techniczne |
@@ -29,7 +31,7 @@ Wersja dokumentacji: 0.6, stan na 22.10.2026. Aplikacja obsługuje klientów i p
 | Projektowanie | Architektura, UML, ERD i makiety przygotowane; makiety odtwarzają założenia istniejącego interfejsu |
 | Implementacja | Zakończony zakres lokalny APP-01–APP-04: uwierzytelnianie, zgłoszenia, role i Oracle |
 | Testy | 22.10.2026: 29 testów backendu, 22 frontendu, obie integracje z Oracle i build przeszły; podstawowy scenariusz potwierdzony także przez studenta. Pełny odbiór przeglądarkowy i wydajność pozostają do wykonania |
-| Dokumentacja końcowa | Brakuje osobnej instrukcji użytkownika z FAQ, kompletnej specyfikacji API w formacie do importu, procedury wdrożenia i utrzymania |
+| Dokumentacja końcowa | DOC-02: instrukcja użytkownika/FAQ, OpenAPI i kolekcja Postmana przygotowane; walidacja i scenariusz 24 żądań/42 asercji przeszły. Pozostają przegląd lidera oraz procedury wdrożenia i utrzymania |
 | Wdrożenie | Docelowy hosting, CI/CD i monitoring do wykonania |
 | Prezentacja | Demonstracja i materiał do przedstawienia do wykonania |
 

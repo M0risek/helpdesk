@@ -1,0 +1,2136 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HelpDesk API",
+    "version": "0.1.0",
+    "description": "DOC-02, stan 22.10.2026. REST JSON, sesje Oracle i CSRF. CLIENT tworzy/zmienia/usuwa własne NEW; STAFF odczytuje całą kolejkę i zmienia przypisanie/status. Rejestracja nie loguje i zawsze tworzy CLIENT. POST/PATCH/DELETE wymagają cookie sesji (także anonimowej przed loginem) i CSRF; login zwraca nowy token oraz cookie. Revision należy kopiować bez konwersji Date. Nieznane pola są odrzucane. Formaty wejścia pokazują kanoniczne typy JSON; ograniczenia tekstów dotyczą danych po normalizacji opisanej w polu. Specyfikacja nie instaluje Swagger UI ani CORS. Praktyczny scenariusz i kolekcja: docs/api/README.md."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api",
+      "description": "Lokalny backend"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Publiczne"
+    },
+    {
+      "name": "Konta"
+    },
+    {
+      "name": "Zgłoszenia"
+    },
+    {
+      "name": "Pracownik"
+    }
+  ],
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Publiczne"
+        ],
+        "operationId": "getHealth",
+        "summary": "Sprawdź działanie API",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Serwer działa; bez zapytania do bazy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "ok",
+                  "service": "helpdesk-api"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/database": {
+      "get": {
+        "tags": [
+          "Publiczne"
+        ],
+        "operationId": "getDatabaseHealth",
+        "summary": "Sprawdź łączność Oracle",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Wykonano zapytanie kontrolne.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealthResponse"
+                },
+                "example": {
+                  "status": "ok",
+                  "database": "connected"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": [
+          "Publiczne"
+        ],
+        "operationId": "listCategories",
+        "summary": "Pobierz kategorie",
+        "security": [],
+        "description": "Posortowane po nazwie. Identyfikatory pochodzą z bazy; przykładowe ID 1 nie jest stałym identyfikatorem Laptopa.",
+        "responses": {
+          "200": {
+            "description": "Lista kategorii.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 1,
+                      "name": "Laptop",
+                      "description": "Problemy z laptopami"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/csrf": {
+      "get": {
+        "tags": [
+          "Konta"
+        ],
+        "operationId": "getCsrf",
+        "summary": "Pobierz token formularza i cookie sesji",
+        "security": [],
+        "description": "Może utworzyć anonimową sesję. Zachowaj cookie oraz csrfToken; po loginie zastąp token tym z odpowiedzi.",
+        "responses": {
+          "200": {
+            "description": "Token CSRF sesji.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie helpdesk.sid: HttpOnly, SameSite=Lax, Path=/; Secure w produkcji. Logowanie zmienia ID; wylogowanie wygasza cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfResponse"
+                },
+                "example": {
+                  "csrfToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Konta"
+        ],
+        "operationId": "registerClient",
+        "summary": "Zarejestruj klienta",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "Zawsze CLIENT. Brak automatycznego logowania. JSON do 16 KB; nie przesyłaj potwierdzenia hasła ani roli.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Publiczny profil, bez hasła/hasza.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                },
+                "example": {
+                  "user": {
+                    "id": 1,
+                    "fullName": "Jan Kowalski",
+                    "email": "demo-client@example.invalid",
+                    "role": "CLIENT"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_EXISTS lub konflikt zgłoszenia: TICKET_CHANGED, TICKET_LOCKED, TICKET_CLOSED, TICKET_BUSY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY_ATTEMPTS: wspólny limit rejestracji/logowania 20 prób/IP/15 min w jednym procesie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Konta"
+        ],
+        "operationId": "login",
+        "summary": "Zaloguj klienta lub pracownika",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "JSON do 16 KB. Zmienia ID sesji i CSRF; cookie odnawia się przy aktywności, czas bezczynności 1 godzina. Nieznany e-mail i błędne hasło dają ten sam komunikat.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil, nowy token i cookie.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie helpdesk.sid: HttpOnly, SameSite=Lax, Path=/; Secure w produkcji. Logowanie zmienia ID; wylogowanie wygasza cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "user": {
+                    "id": 1,
+                    "fullName": "Jan Kowalski",
+                    "email": "demo-client@example.invalid",
+                    "role": "CLIENT"
+                  },
+                  "csrfToken": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY_ATTEMPTS: wspólny limit rejestracji/logowania 20 prób/IP/15 min w jednym procesie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Konta"
+        ],
+        "operationId": "getCurrentUser",
+        "summary": "Odczytaj aktualne konto",
+        "description": "Bieżący profil i rola są odczytywane z Oracle. Brak/usunięcie konta daje 401.",
+        "responses": {
+          "200": {
+            "description": "Publiczny profil, bez hasła/hasza.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                },
+                "example": {
+                  "user": {
+                    "id": 1,
+                    "fullName": "Jan Kowalski",
+                    "email": "demo-client@example.invalid",
+                    "role": "CLIENT"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Konta"
+        ],
+        "operationId": "logout",
+        "summary": "Unieważnij sesję i cookie",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "Wymaga aktualnego CSRF; może usunąć także sesję anonimową. Bez wymaganego body i bez treści odpowiedzi.",
+        "responses": {
+          "204": {
+            "description": "Wylogowano.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie helpdesk.sid: HttpOnly, SameSite=Lax, Path=/; Secure w produkcji. Logowanie zmienia ID; wylogowanie wygasza cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/summary": {
+      "get": {
+        "tags": [
+          "Pracownik"
+        ],
+        "operationId": "getStaffSummary",
+        "summary": "Odczytaj liczbę klientów i zgłoszeń",
+        "x-roles": [
+          "STAFF"
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktualne liczniki.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSummaryResponse"
+                },
+                "example": {
+                  "data": {
+                    "clients": 3,
+                    "tickets": 5
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/users": {
+      "get": {
+        "tags": [
+          "Pracownik"
+        ],
+        "operationId": "listStaffUsers",
+        "summary": "Pobierz pracowników do przypisania",
+        "x-roles": [
+          "STAFF"
+        ],
+        "responses": {
+          "200": {
+            "description": "Tylko konta STAFF, sortowanie po nazwie i ID.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffUsersResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 2,
+                      "fullName": "Anna Pracownik"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets": {
+      "get": {
+        "tags": [
+          "Zgłoszenia"
+        ],
+        "operationId": "listTickets",
+        "summary": "Przeglądaj zgłoszenia z filtrami i paginacją",
+        "x-roles": [
+          "CLIENT",
+          "STAFF"
+        ],
+        "description": "CLIENT: tylko własne; STAFF: wszystkie. Sortowanie created_at DESC, id DESC. Nieznane parametry i tablice są odrzucane. Licznik i strona są osobnymi zapytaniami: przy równoczesnych zmianach mogą chwilowo się różnić. TotalPages pustego wyniku = 0.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Dosłowny fragment tytułu lub kategorii, bez rozróżniania wielkości liter. Brzegi są przycinane."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "IN_PROGRESS",
+                "CLOSED"
+              ]
+            },
+            "description": "Pomiń, aby pokazać wszystkie statusy."
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "example": 7
+            },
+            "description": "Filtr kategorii."
+          },
+          {
+            "name": "assignment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "mine",
+                "unassigned"
+              ],
+              "default": "all"
+            },
+            "description": "Filtr używany tylko dla STAFF. Dla CLIENT jest ignorowany po walidacji."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "description": "Numer strony."
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "description": "Rozmiar strony."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Strona zgłoszeń.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketsResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 7,
+                      "title": "Laptop nie uruchamia się",
+                      "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                      "categoryId": 1,
+                      "categoryName": "Laptop",
+                      "clientId": 1,
+                      "clientName": "Jan Kowalski",
+                      "assignedTo": null,
+                      "assignedName": null,
+                      "status": "NEW",
+                      "createdAt": "2026-10-22T08:00:00.123456Z",
+                      "updatedAt": "2026-10-22T08:00:00.123456Z",
+                      "revision": "2026-10-22T08:00:00.123456Z"
+                    }
+                  ],
+                  "pagination": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Zgłoszenia"
+        ],
+        "operationId": "createTicket",
+        "summary": "Dodaj zgłoszenie klienta",
+        "x-roles": [
+          "CLIENT"
+        ],
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "JSON do 32 KB. Właściciel pochodzi z sesji; serwer ustawia NEW, brak prowadzącego i daty. Nie przesyłaj clientId, status ani assignedTo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCreateInput"
+              },
+              "example": {
+                "title": "Laptop nie uruchamia się",
+                "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                "categoryId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Zgłoszenie zapisane.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Location": {
+                "description": "Adres utworzonego zgłoszenia.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/api/tickets/7"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": 7,
+                    "title": "Laptop nie uruchamia się",
+                    "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                    "categoryId": 1,
+                    "categoryName": "Laptop",
+                    "clientId": 1,
+                    "clientName": "Jan Kowalski",
+                    "assignedTo": null,
+                    "assignedName": null,
+                    "status": "NEW",
+                    "createdAt": "2026-10-22T08:00:00.123456Z",
+                    "updatedAt": "2026-10-22T08:00:00.123456Z",
+                    "revision": "2026-10-22T08:00:00.123456Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID dostępnego zgłoszenia, dodatnia bezpieczna liczba całkowita.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Zgłoszenia"
+        ],
+        "operationId": "getTicket",
+        "summary": "Odczytaj dostępne zgłoszenie i jego wersję",
+        "x-roles": [
+          "CLIENT",
+          "STAFF"
+        ],
+        "description": "CLIENT: właściciel, STAFF: dowolne. Cudzy rekord klienta i brak rekordu mają ten sam błąd 404.",
+        "responses": {
+          "200": {
+            "description": "Zgłoszenie z aktualną revision.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": 7,
+                    "title": "Laptop nie uruchamia się",
+                    "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                    "categoryId": 1,
+                    "categoryName": "Laptop",
+                    "clientId": 1,
+                    "clientName": "Jan Kowalski",
+                    "assignedTo": null,
+                    "assignedName": null,
+                    "status": "NEW",
+                    "createdAt": "2026-10-22T08:00:00.123456Z",
+                    "updatedAt": "2026-10-22T08:00:00.123456Z",
+                    "revision": "2026-10-22T08:00:00.123456Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TICKET_NOT_FOUND: brak rekordu lub brak dostępu do cudzego zgłoszenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Zgłoszenia"
+        ],
+        "operationId": "updateTicket",
+        "summary": "Zmień treść klienta albo obsługę pracownika",
+        "x-roles": [
+          "CLIENT",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "JSON do 32 KB. CLIENT przesyła pełny tytuł/opis/kategorię i revision, tylko własne NEW. STAFF przesyła assignedTo/status/revision; nie zmienia treści. NEW → IN_PROGRESS → CLOSED, bez cofania/pomijania; zamknięte są tylko do odczytu. Prowadzący STAFF wymagany dla IN_PROGRESS/CLOSED. W NEW assignedTo może być null. Stara revision daje 409. Zapis w jednej transakcji z blokadą rekordu.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TicketEditInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TicketManagementInput"
+                  }
+                ]
+              },
+              "examples": {
+                "client": {
+                  "summary": "Właściciel nowego zgłoszenia",
+                  "value": {
+                    "title": "Laptop nadal nie startuje",
+                    "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                    "categoryId": 1,
+                    "revision": "2026-10-22T08:00:00.123456Z"
+                  }
+                },
+                "staff": {
+                  "summary": "Przypisanie i rozpoczęcie",
+                  "value": {
+                    "assignedTo": 2,
+                    "status": "IN_PROGRESS",
+                    "revision": "2026-10-22T08:00:00.123456Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zgłoszenie z aktualną revision.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": 7,
+                    "title": "Laptop nie uruchamia się",
+                    "description": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+                    "categoryId": 1,
+                    "categoryName": "Laptop",
+                    "clientId": 1,
+                    "clientName": "Jan Kowalski",
+                    "assignedTo": null,
+                    "assignedName": null,
+                    "status": "NEW",
+                    "createdAt": "2026-10-22T08:00:00.123456Z",
+                    "updatedAt": "2026-10-22T08:00:00.123456Z",
+                    "revision": "2026-10-22T08:00:00.123456Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TICKET_NOT_FOUND: brak rekordu lub brak dostępu do cudzego zgłoszenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_EXISTS lub konflikt zgłoszenia: TICKET_CHANGED, TICKET_LOCKED, TICKET_CLOSED, TICKET_BUSY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Zgłoszenia"
+        ],
+        "operationId": "deleteTicket",
+        "summary": "Usuń własne nowe zgłoszenie",
+        "x-roles": [
+          "CLIENT"
+        ],
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "description": "DELETE ma wymagane body JSON z revision. Właściciel tylko dla NEW, także przypisanego; STAFF otrzymuje 403. Brak/cudze daje 404; rozpoczęte lub stara wersja 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketDeleteInput"
+              },
+              "example": {
+                "revision": "2026-10-22T08:00:00.123456Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Rekord usunięty, bez treści odpowiedzi.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Odpowiedzi udanych operacji kont/zgłoszeń/pracownika nie są buforowane.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT / INVALID_TICKET / INVALID_JSON: pola, filtry, ID lub kolejność statusów są niepoprawne. CATEGORY_NOT_FOUND / STAFF_NOT_FOUND: nieznana kategoria lub niewłaściwy pracownik.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED: brak aktywnego konta w sesji. Przy loginie INVALID_CREDENTIALS: nieprawidłowy e-mail lub hasło.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_INVALID: niepoprawny token/cookie. FORBIDDEN: czynność niedostępna dla roli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TICKET_NOT_FOUND: brak rekordu lub brak dostępu do cudzego zgłoszenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_EXISTS lub konflikt zgłoszenia: TICKET_CHANGED, TICKET_LOCKED, TICKET_CLOSED, TICKET_BUSY.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE: JSON ponad limit 16 KB dla kont lub 32 KB dla zgłoszeń.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR: ogólny błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: Oracle chwilowo niedostępny, bez szczegółów połączenia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "helpdesk.sid",
+        "description": "Cookie HttpOnly obsługiwane przez klienta HTTP. Chronione funkcje wymagają zalogowanego konta; register/login używają sesji anonimowej z CSRF."
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "64 znaki hex z GET /auth/csrf lub ostatniego loginu. Musi odpowiadać aktualnemu cookie."
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CLIENT",
+              "STAFF"
+            ]
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "description",
+          "categoryId",
+          "categoryName",
+          "clientId",
+          "clientName",
+          "assignedTo",
+          "assignedName",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "assignedTo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7,
+            "nullable": true
+          },
+          "assignedName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "IN_PROGRESS",
+              "CLOSED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Stały kod błędu, np. AUTH_REQUIRED, CSRF_INVALID, TICKET_CHANGED."
+          },
+          "message": {
+            "type": "string",
+            "description": "Komunikat do wyświetlenia."
+          }
+        }
+      },
+      "RegisterInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fullName",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "example": "Jan Kowalski",
+            "description": "Długość sprawdzana po przycięciu brzegów."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "example": "demo-client@example.invalid",
+            "description": "Adres jest przycinany i normalizowany do małych liter przed sprawdzeniem/zapisem."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "pattern": "\\S",
+            "writeOnly": true,
+            "description": "12–128 punktów kodowych Unicode, przynajmniej jeden znak niebędący białym znakiem. Hasło nie jest przycinane."
+          }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "example": "demo-client@example.invalid",
+            "description": "Adres jest przycinany i normalizowany do małych liter przed sprawdzeniem/zapisem."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "pattern": "\\S",
+            "writeOnly": true,
+            "description": "12–128 punktów kodowych Unicode, przynajmniej jeden znak niebędący białym znakiem. Hasło nie jest przycinane."
+          }
+        }
+      },
+      "TicketCreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description",
+          "categoryId"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "example": "Laptop nie uruchamia się",
+            "description": "3–200 punktów kodowych Unicode po przycięciu brzegów."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "example": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+            "description": "10–5000 punktów kodowych Unicode po przycięciu brzegów. Zapis CLOB."
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7,
+            "description": "Istniejąca kategoria pobrana z GET /categories."
+          }
+        }
+      },
+      "TicketEditInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description",
+          "categoryId",
+          "revision"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "example": "Laptop nie uruchamia się",
+            "description": "3–200 punktów kodowych Unicode po przycięciu brzegów."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "example": "Po podłączeniu zasilacza ekran pozostaje czarny.",
+            "description": "10–5000 punktów kodowych Unicode po przycięciu brzegów. Zapis CLOB."
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7,
+            "description": "Istniejąca kategoria pobrana z GET /categories."
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          }
+        }
+      },
+      "TicketManagementInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignedTo",
+          "status",
+          "revision"
+        ],
+        "properties": {
+          "assignedTo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 7,
+            "nullable": true,
+            "description": "ID istniejącego STAFF; null tylko dla NEW."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "IN_PROGRESS",
+              "CLOSED"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          }
+        }
+      },
+      "TicketDeleteInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+            "example": "2026-10-22T08:00:00.123456Z"
+          }
+        }
+      },
+      "CsrfResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "csrfToken"
+        ],
+        "properties": {
+          "csrfToken": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user",
+          "csrfToken"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "csrfToken": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "CategoriesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        }
+      },
+      "TicketResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Ticket"
+          }
+        }
+      },
+      "TicketsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "StaffSummaryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "clients",
+              "tickets"
+            ],
+            "properties": {
+              "clients": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "tickets": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      },
+      "StaffUsersResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "fullName"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "example": 7
+                },
+                "fullName": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "service"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "helpdesk-api"
+            ]
+          }
+        }
+      },
+      "DatabaseHealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "database"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "connected"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

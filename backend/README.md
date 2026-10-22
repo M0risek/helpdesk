@@ -97,6 +97,8 @@ Przy starcie backend sprawdza połączenie, trzy tabele domenowe oraz tabelę i 
 
 Formaty formularzy, token CSRF, kody błędów i diagram logowania opisano w [dokumentacji uwierzytelniania](../docs/authentication.md).
 
+Pełna specyfikacja 15 operacji w OpenAPI i gotowa kolekcja 24 żądań Postmana: [docs/api/README.md](../docs/api/README.md). Kolekcja zapamiętuje CSRF i wersje zgłoszeń, a cookie obsługuje klient HTTP. Walidacja i scenariusz z rzeczywistym Oracle przeszły w DOC-02.
+
 ## Konto pracownika
 
 ```powershell

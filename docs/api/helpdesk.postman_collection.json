@@ -1,0 +1,1045 @@
+{
+  "info": {
+    "name": "HelpDesk — DOC-02: klient i pracownik",
+    "description": "Scenariusz demonstracyjny REST/Oracle. Uzupełnij lokalne dane kont. Kolekcja zapisuje dwa zgłoszenia: jedno edytuje i zamyka, drugie usuwa. Nie uruchamiaj na produkcji. Rejestrację pomiń dla istniejącego klienta. Cookie przechowuje Postman; token i revision zapisują skrypty. Szczegóły: docs/api/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code >= 200 && pm.response.code < 300 && pm.response.code !== 204) {",
+          "  const result = pm.response.json();",
+          "  if (result.csrfToken) pm.collectionVariables.set(\"csrfToken\", result.csrfToken);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "fullName",
+      "value": "Klient demonstracyjny",
+      "type": "string"
+    },
+    {
+      "key": "clientEmail",
+      "value": "demo-client@example.invalid",
+      "type": "string"
+    },
+    {
+      "key": "clientPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staffEmail",
+      "value": "demo-staff@example.invalid",
+      "type": "string"
+    },
+    {
+      "key": "staffPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staffId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "revision",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deleteTicketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deleteRevision",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — publiczne API",
+      "item": [
+        {
+          "name": "01. Kontrola serwera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/health",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "02. Kontrola Oracle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/health/database",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "03. Kategorie i rzeczywiste categoryId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const list = pm.response.json().data;",
+                  "  pm.test(\"Kategorie są dostępne\", function () { pm.expect(list).to.be.an(\"array\").that.is.not.empty; });",
+                  "  if (list.length) pm.collectionVariables.set(\"categoryId\", list[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — klient",
+      "item": [
+        {
+          "name": "04. Pobierz CSRF klienta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/csrf",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "05. Zarejestruj nowego klienta — pomiń, jeśli konto istnieje",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ fullName: pm.variables.get(\"fullName\"), email: pm.variables.get(\"clientEmail\"), password: pm.variables.get(\"clientPassword\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "06. Zaloguj klienta",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ email: pm.variables.get(\"clientEmail\"), password: pm.variables.get(\"clientPassword\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.test(\"Rola CLIENT\", function () { pm.expect(user.role).to.eql(\"CLIENT\"); });",
+                  "  pm.collectionVariables.set(\"clientId\", user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "07. Profil klienta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "08. Własne zgłoszenia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets?page=1&pageSize=10",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "09. Dodaj zgłoszenie do obsługi",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ title: \"DOC-02: laptop do obsługi\", categoryId: Number(pm.variables.get(\"categoryId\")), description: \"Laptop nie reaguje na włączenie po podłączeniu zasilacza.\" }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "  pm.test(\"Status NEW\", function () { pm.expect(ticket.status).to.eql(\"NEW\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "10. Szczegóły i aktualna wersja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "11. Edytuj nowe zgłoszenie",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ title: \"DOC-02: laptop — dodatkowy objaw\", categoryId: Number(pm.variables.get(\"categoryId\")), description: \"Ekran jest czarny; po włączeniu słychać wentylator.\", revision: pm.variables.get(\"revision\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "  pm.test(\"Status NEW\", function () { pm.expect(ticket.status).to.eql(\"NEW\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "12. Dodaj drugie zgłoszenie do usunięcia",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ title: \"DOC-02: zgłoszenie do usunięcia\", categoryId: Number(pm.variables.get(\"categoryId\")), description: \"Laptop nie reaguje na włączenie po podłączeniu zasilacza.\" }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"deleteTicketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"deleteRevision\", ticket.revision);",
+                  "  pm.test(\"Status NEW\", function () { pm.expect(ticket.status).to.eql(\"NEW\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "13. Usuń drugie nowe zgłoszenie demonstracyjne",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ revision: pm.variables.get(\"deleteRevision\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Brak treści\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets/{{deleteTicketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "14. Wyloguj klienta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Brak treści\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });",
+                  "if (pm.response.code === 204) pm.collectionVariables.unset(\"csrfToken\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 — pracownik",
+      "item": [
+        {
+          "name": "15. Pobierz CSRF pracownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/csrf",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "16. Zaloguj istniejącego pracownika",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ email: pm.variables.get(\"staffEmail\"), password: pm.variables.get(\"staffPassword\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.test(\"Rola STAFF\", function () { pm.expect(user.role).to.eql(\"STAFF\"); });",
+                  "  pm.collectionVariables.set(\"staffId\", user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "17. Profil pracownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "18. Podsumowanie serwisu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff/summary",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "19. Pracownicy do przypisania",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff/users",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "20. Kolejka nowych zgłoszeń",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets?status=NEW&assignment=all&page=1&pageSize=10",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "21. Szczegóły i świeża wersja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "22. Przypisz do siebie i rozpocznij",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ assignedTo: Number(pm.variables.get(\"staffId\")), status: \"IN_PROGRESS\", revision: pm.variables.get(\"revision\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "  pm.test(\"Status IN_PROGRESS\", function () { pm.expect(ticket.status).to.eql(\"IN_PROGRESS\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "23. Zakończ obsługę",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"requestBody\", JSON.stringify({ assignedTo: Number(pm.variables.get(\"staffId\")), status: \"CLOSED\", revision: pm.variables.get(\"revision\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) {",
+                  "  const ticket = pm.response.json().data;",
+                  "  pm.test(\"Zgłoszenie ma ID i pełną wersję\", function () { pm.expect(ticket.id).to.be.a(\"number\"); pm.expect(ticket.revision).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/); });",
+                  "  pm.collectionVariables.set(\"ticketId\", ticket.id);",
+                  "  pm.collectionVariables.set(\"revision\", ticket.revision);",
+                  "  pm.test(\"Status CLOSED\", function () { pm.expect(ticket.status).to.eql(\"CLOSED\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        },
+        {
+          "name": "24. Wyloguj pracownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Brak treści\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });",
+                  "if (pm.response.code === 204) pm.collectionVariables.unset(\"csrfToken\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Wyślij zgodnie z kolejnością z docs/api/README.md. Zapisy dotyczą danych demonstracyjnych."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

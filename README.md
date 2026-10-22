@@ -24,7 +24,7 @@ Frontend React zawiera formularze rejestracji i logowania, pulpity klienta i pra
 
 Klient może zmieniać zgłoszenie do rozpoczęcia obsługi. Pracownik prowadzi je kolejno przez statusy „Nowe”, „W trakcie” i „Zamknięte”. Zapis sprawdza aktualną wersję zgłoszenia.
 
-W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. Dokumenty są przygotowane do przeglądu. Kolejne prace to ręczny odbiór obu ról, uzupełnienie instrukcji użytkownika i specyfikacji API, testy wydajności oraz wdrożenie/CI/CD.
+W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. DOC-02 dodaje instrukcję użytkownika z FAQ, OpenAPI i kolekcję Postmana; scenariusz 24 żądań i 42 asercji przeszedł z rzeczywistym Oracle. Dokumenty są przygotowane do przeglądu. Kolejne prace to pełny odbiór przeglądarkowy, testy wydajności oraz wdrożenie/CI/CD i procedury utrzymania.
 
 ## Uruchomienie na komputerze projektu
 
@@ -69,6 +69,8 @@ Ponowna kontrola 22.10.2026: testy, obie integracje Oracle i build przeszły; au
 
 ## Uruchomienie i dokumentacja
 
+- [Instrukcja klienta i pracownika z FAQ](docs/user-guide.md)
+- [API: OpenAPI, kolekcja Postmana i instrukcja importu](docs/api/README.md)
 - [Indeks pełnej dokumentacji i stan etapów](docs/README.md)
 - [SRS — wymagania projektu](docs/requirements.md)
 - [Plan zespołu i harmonogram zjazdów](docs/project-plan.md)
