@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:integration": "node scripts/check-integration.js",
     "test:integration:built": "node scripts/check-integration.js --built",
+    "test:integration:https": "node scripts/check-integration.js --https",
     "test:browser": "node scripts/check-browser.js"
   },
   "dependencies": {

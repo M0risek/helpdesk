@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { getCACertificates, setDefaultCACertificates } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { createApp } from '../../backend/src/app.js';
@@ -9,7 +14,8 @@ import { readConfig } from '../../backend/src/config.js';
 import { hashPassword } from '../../backend/src/passwords.js';
 
 const runId = randomUUID();
-const built = process.argv.includes('--built');
+const httpsTrial = process.argv.includes('--https');
+const built = httpsTrial || process.argv.includes('--built');
 const clientEmail = `frontend-client-${runId}@example.invalid`;
 const staffEmail = `frontend-staff-${runId}@example.invalid`;
 const otherEmail = `frontend-other-${runId}@example.invalid`;
@@ -19,6 +25,30 @@ let database;
 let backendServer;
 let vite;
 let step = 'konfiguracja';
+
+async function createTestCertificate() {
+  const directory = await mkdtemp(join(tmpdir(), 'helpdesk-https-'));
+  const certPath = join(directory, 'cert.pem');
+  const keyPath = join(directory, 'key.pem');
+  try {
+    try {
+      execFileSync('openssl', [
+        'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+        '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1',
+        '-keyout', keyPath, '-out', certPath,
+      ], { stdio: 'ignore', windowsHide: true, timeout: 15000 });
+    } catch (error) {
+      throw new Error(error.code === 'ENOENT'
+        ? 'Udostępnij polecenie openssl w PATH.'
+        : 'OpenSSL nie utworzył lokalnego certyfikatu testowego.');
+    }
+    const [cert, key] = await Promise.all([readFile(certPath, 'utf8'), readFile(keyPath, 'utf8')]);
+    setDefaultCACertificates([...getCACertificates('default'), cert]);
+    return { cert, key };
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
 
 function browserSession(origin) {
   let cookie = '';
@@ -39,43 +69,76 @@ function browserSession(origin) {
       }
       const data = result.status === 204 ? null : await result.json();
       if (data?.csrfToken) token = data.csrfToken;
-      return { status: result.status, data };
+      return { status: result.status, data, setCookie };
     },
   };
 }
 
 try {
   process.loadEnvFile(new URL('../../backend/.env', import.meta.url));
+  if (httpsTrial) {
+    process.env.NODE_ENV = 'production';
+    process.env.TRUST_PROXY = '1';
+  }
   const config = readConfig();
-  if (config.auth.secureCookies) throw new Error('Test lokalny wymaga NODE_ENV=development.');
+  if (httpsTrial && !/^(localhost|127\.0\.0\.1):\d+\//i.test(config.database.connectString)) {
+    throw new Error('Próba HTTPS wymaga lokalnego schematu Oracle.');
+  }
+  if (!httpsTrial && config.auth.secureCookies) throw new Error('Test lokalny HTTP wymaga NODE_ENV=development.');
+  const build = new URL('../dist/', import.meta.url);
+  if (built) await access(new URL('index.html', build)).catch(() => {
+    throw new Error('Uruchom najpierw npm run build w katalogu helpdesk.');
+  });
+  step = 'certyfikat testowy';
+  const certificate = httpsTrial ? await createTestCertificate() : undefined;
+  step = 'Oracle';
   database = await createDatabase(config.database);
   await database.verifySchema();
   await database.verifyAuthSchema();
   const baseline = await database.getStaffSummary();
-  const webRoot = built ? fileURLToPath(new URL('../dist/', import.meta.url)) : undefined;
+  const webRoot = built ? fileURLToPath(build) : undefined;
   backendServer = createApp(database, console, { ...config.auth, webRoot }).listen(0, '127.0.0.1');
   await once(backendServer, 'listening');
   const apiOrigin = `http://127.0.0.1:${backendServer.address().port}`;
   let origin = apiOrigin;
-  if (!built) {
+  if (httpsTrial || !built) {
+    step = httpsTrial ? 'uruchomienie lokalnego proxy HTTPS' : 'uruchomienie Vite';
+    const proxy = httpsTrial
+      ? { '^/': { target: apiOrigin, xfwd: true } }
+      : { '/api': { target: apiOrigin, changeOrigin: false, cookieDomainRewrite: '' } };
     vite = await createServer({
+      ...(httpsTrial && { configFile: false }),
       root: fileURLToPath(new URL('../', import.meta.url)),
       logLevel: 'error',
       server: {
         host: '127.0.0.1', port: 0, strictPort: false,
-        proxy: { '/api': { target: apiOrigin, changeOrigin: false, cookieDomainRewrite: '' } },
+        https: certificate, proxy,
       },
     });
     await vite.listen();
-    origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
+    origin = `http${httpsTrial ? 's' : ''}://127.0.0.1:${vite.httpServer.address().port}`;
   }
   const client = browserSession(origin);
-  const webMode = built ? 'ze skompilowanego frontendu przez Express' : 'przez proxy Vite';
+  const webMode = httpsTrial
+    ? 'przez lokalne proxy HTTPS w trybie produkcyjnym'
+    : built ? 'ze skompilowanego frontendu przez Express' : 'przez proxy Vite';
 
   step = `strona i API ${webMode}`;
   const page = await fetch(origin);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /<title>HelpDesk/);
+  const html = await page.text();
+  assert.match(html, /<title>HelpDesk/);
+  if (httpsTrial) {
+    const script = html.match(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/)?.[1];
+    assert.ok(script, 'HTML powinien wskazywać skompilowany plik JavaScript.');
+    const asset = await fetch(new URL(script, origin));
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type') ?? '', /javascript/);
+    assert.ok((await asset.arrayBuffer()).byteLength);
+    const health = await client.request('/health/database');
+    assert.equal(health.status, 200);
+    assert.deepEqual(health.data, { status: 'ok', database: 'connected' });
+  }
   const categories = await client.request('/categories');
   assert.equal(categories.status, 200);
   assert.deepEqual(categories.data.data, await database.getCategories());
@@ -83,11 +146,22 @@ try {
 
   step = 'rejestracja i logowanie przez frontend';
   assert.equal((await client.request('/auth/me')).status, 401);
-  await client.request('/auth/csrf');
+  const csrf = await client.request('/auth/csrf');
+  assert.equal(csrf.status, 200);
   const form = { fullName: 'Klient testu frontendu', email: clientEmail, password };
   assert.equal((await client.request('/auth/register', { method: 'POST', body: form })).status, 201);
   assert.equal((await client.request('/auth/register', { method: 'POST', body: form })).status, 409);
-  assert.equal((await client.request('/auth/login', { method: 'POST', body: { email: clientEmail, password } })).status, 200);
+  const login = await client.request('/auth/login', { method: 'POST', body: { email: clientEmail, password } });
+  assert.equal(login.status, 200);
+  if (httpsTrial) {
+    for (const { setCookie } of [csrf, login]) {
+      const attributes = (setCookie ?? '').split(';').slice(1).map((attribute) => attribute.trim().toLowerCase());
+      for (const expected of ['secure', 'httponly', 'samesite=lax']) {
+        assert.ok(attributes.includes(expected), `Brak atrybutu ciasteczka: ${expected}.`);
+      }
+    }
+    console.log('OK: sesja i token formularza działają przez HTTPS. Cookie ma Secure, HttpOnly i SameSite=Lax.');
+  }
   const authenticatedCookie = client.cookie;
   const profile = await client.request('/auth/me');
   assert.equal(profile.data.user.email, clientEmail);
@@ -193,7 +267,9 @@ try {
   console.log('OK: wylogowanie usuwa sesję w Oracle.');
 } catch (error) {
   console.error(`Test integracji nie powiódł się: ${step}${error.code ? ` (${error.code})` : ''}.`);
-  if (error.code === 'ERR_ASSERTION') console.error(error.message);
+  if (error.code === 'ERR_ASSERTION' || (!error.code && ['konfiguracja', 'certyfikat testowy'].includes(step))) {
+    console.error(error.message);
+  }
   process.exitCode = 1;
 } finally {
   await vite?.close();
@@ -211,4 +287,4 @@ try {
     await database.close();
   }
 }
-if (!process.exitCode) console.log('Integracja frontend → backend → Oracle działa poprawnie (test HTTP, bez przeglądarki).');
+if (!process.exitCode) console.log(`Integracja frontend → backend → Oracle działa poprawnie (test ${httpsTrial ? 'HTTPS' : 'HTTP'}, bez przeglądarki).`);

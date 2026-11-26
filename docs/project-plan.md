@@ -41,7 +41,7 @@ Numery zjazdów są numerami etapów z `Projekt.pdf`, s. 5. Nie przypisujemy im 
 | 4–5 | Frontend i baza, modele oraz CRUD | M3: klient dodaje, odczytuje, zmienia i usuwa nowe zgłoszenie | Kod APP-03/APP-04 i Oracle istnieją; kontrola ręczna do wykonania |
 | 6 | Backend, uwierzytelnianie, logika, integracja | M4: klient/pracownik obsługują wspólne zgłoszenie | APP-01–APP-04 i test integracyjny wykonane; odbiór ręczny do wykonania |
 | 7 | Testy jednostkowe, integracyjne, wydajności i bezpieczeństwa | M5: raport testów, ręczny odbiór, pomiary i poprawki | 30 testów backendu i 22 frontendu, integracje Oracle i [lokalny pomiar wydajności](performance.md) przeszły. Zakres dalej do odbioru w [protokole](acceptance.md) |
-| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | [Lokalna próba wydania](deployment.md) przeszła. Konfiguracja CI przygotowana. Do wykonania: hosting HTTPS, pierwszy przebieg CI na GitHubie i odtworzenie kopii |
+| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | [Lokalna próba HTTPS](deployment.md#próba-produkcyjna-przez-lokalne-https) przeszła. Kontrola commita `9522c09` na GitHubie jest zielona. Do wykonania: zdalny hosting i odtworzenie kopii |
 | 9 | Prezentacja i pełna dokumentacja | M7: demonstracja, dokumentacja i podsumowanie procesu | Do wykonania |
 
 M1/M2 są uzupełniane po implementacji. Zachowujemy rzeczywistą historię commitów, a nie datujemy dokumentów wstecz. Na zjeździe pokazujemy aktualny stan, braki i plan ich zamknięcia.

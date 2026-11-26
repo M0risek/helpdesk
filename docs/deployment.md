@@ -21,6 +21,19 @@ Kontrola pobiera stronę i plik JavaScript, odpytuje API oraz Oracle i sprawdza,
 
 W lokalnej próbie 26.11.2026 serwer wystartował ze skompilowanym frontendem. Kontrola strony, JavaScriptu, API i Oracle oraz test integracji obu ról przeszły.
 
+## Próba produkcyjna przez lokalne HTTPS
+
+Uruchom poniższe polecenia w katalogu `helpdesk`. Potrzebujesz lokalnej bazy Oracle i polecenia `openssl` dostępnego w `PATH`.
+
+```powershell
+npm.cmd run build
+npm.cmd --prefix frontend run test:integration:https
+```
+
+Test startuje Express w trybie produkcyjnym za lokalnym proxy HTTPS. Certyfikat ma adres `127.0.0.1` i jest zaufany wyłącznie w procesie testu. Oba serwery słuchają lokalnie i kończą pracę po zakończeniu próby. Skrypt korzysta z istniejącego pliku konfiguracji Oracle, tworzy własne dane i usuwa je po teście. [Zaufanie do certyfikatów w Node.js](https://nodejs.org/api/tls.html#tlssetdefaultcacertificatescerts).
+
+Próba przeszła na lokalnym Oracle. Przez HTTPS pobrano stronę, plik JavaScript, odpowiedzi API i kategorie. Ciasteczka sesji miały `Secure`, `HttpOnly` i `SameSite=Lax`. Test potwierdził rejestrację, logowanie, obsługę i zamknięcie zgłoszenia, uprawnienia obu ról oraz wylogowanie. Weryfikacja publicznego certyfikatu i dostępności spoza komputera projektu należy do próby na hostingu.
+
 ## Pierwszy start na hostingu
 
 1. Przygotuj host z Node.js 24 i dostępem do osobnej instancji lub schematu Oracle używanego przez to środowisko. Przygotuj konto `HELPDESK` i skrypty z [instrukcji bazy](../database/README.md). Zaplanuj dostęp bazy z aplikacji przez prywatną sieć lub dostęp ograniczony do hosta aplikacji.

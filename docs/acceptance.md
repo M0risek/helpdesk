@@ -69,7 +69,7 @@ Pliki testów są dowodem wykonywalnym. Nazwy FR pochodzą z SRS; wcześniejsze 
 | NFR-07 | Lokalny [pomiar wydajności](performance.md) z 26.11.2026 spełnił kryterium | Powtórzyć na środowisku docelowym, jeśli ma stanowić podstawę oceny jego wydajności |
 | NFR-08 | Pliki lock i instrukcje istnieją | Odtworzenie na czystym środowisku i zapis wyniku |
 | NFR-09 | Błędy API i zachowanie szkicu sprawdzone | M08; bez celowego zatrzymywania usług innych zajęć |
-| NFR-10 | Start z jednego adresu, kontrola wdrożenia i konfiguracja CI przygotowane w repozytorium | [Wdrożenie HTTPS](deployment.md), potwierdzenie CI i próba kopii/odtworzenia |
+| NFR-10 | [Lokalna próba produkcyjna HTTPS](deployment.md#próba-produkcyjna-przez-lokalne-https) przeszła. GitHub pokazał zieloną kontrolę commita `9522c09` | Próba na hostingu z publicznym certyfikatem, kontrola monitoringu i odtworzenie kopii |
 | NFR-11 | SRS/UML/ERD/plan, instrukcja użytkownika/FAQ oraz OpenAPI i kolekcja Postmana istnieją; [sprawdzenie DOC-02](api/verification.md) przeszło | Przegląd instrukcji przez lidera, procedury wdrożenia/utrzymania i aktualizacja Trello |
 
 ## Protokół ręczny do wypełnienia
