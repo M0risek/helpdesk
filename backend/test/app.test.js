@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { createApp } from '../src/app.js';
 
-async function startTestServer(t, database) {
+async function startTestServer(t, database, options) {
   const logs = [];
   const logger = { error: (...args) => logs.push(args) };
-  const server = createApp(database, logger).listen(0, '127.0.0.1');
+  const server = createApp(database, logger, options).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
@@ -71,4 +74,31 @@ test('Nieistniejąca trasa zwraca 404 w formacie JSON', async (t) => {
   const response = await fetch(`${url}/api/nieistniejaca-trasa`);
   assert.equal(response.status, 404);
   assert.equal((await response.json()).error, 'NOT_FOUND');
+});
+
+test('Build frontendu i API są dostępne pod wspólnym adresem', async (t) => {
+  const webRoot = await mkdtemp(join(tmpdir(), 'helpdesk-web-'));
+  await mkdir(join(webRoot, 'assets'));
+  await writeFile(join(webRoot, 'index.html'), '<title>HelpDesk</title>');
+  await writeFile(join(webRoot, 'assets', 'app.js'), 'export default true;');
+  await writeFile(join(webRoot, '.env'), 'prywatny plik');
+  const { url } = await startTestServer(t, {}, { webRoot });
+  t.after(() => rm(webRoot, { recursive: true, force: true }));
+
+  const home = await fetch(`${url}/`);
+  assert.equal(home.status, 200);
+  assert.equal(home.headers.get('cache-control'), 'no-cache');
+  assert.equal(home.headers.get('x-frame-options'), 'DENY');
+  assert.equal(await home.text(), '<title>HelpDesk</title>');
+
+  const script = await fetch(`${url}/assets/app.js`);
+  assert.equal(script.status, 200);
+  assert.match(script.headers.get('content-type'), /javascript/);
+  assert.equal(await script.text(), 'export default true;');
+  assert.equal((await fetch(`${url}/.env`)).status, 404);
+  assert.equal((await fetch(`${url}/assets/missing.js`)).status, 404);
+  assert.equal((await (await fetch(`${url}/api/health`)).json()).status, 'ok');
+  const missingApi = await fetch(`${url}/api/missing`);
+  assert.equal(missingApi.status, 404);
+  assert.equal((await missingApi.json()).error, 'NOT_FOUND');
 });

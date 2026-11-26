@@ -9,6 +9,7 @@ import { readConfig } from '../../backend/src/config.js';
 import { hashPassword } from '../../backend/src/passwords.js';
 
 const runId = randomUUID();
+const built = process.argv.includes('--built');
 const clientEmail = `frontend-client-${runId}@example.invalid`;
 const staffEmail = `frontend-staff-${runId}@example.invalid`;
 const otherEmail = `frontend-other-${runId}@example.invalid`;
@@ -51,28 +52,34 @@ try {
   await database.verifySchema();
   await database.verifyAuthSchema();
   const baseline = await database.getStaffSummary();
-  backendServer = createApp(database, console, config.auth).listen(0, '127.0.0.1');
+  const webRoot = built ? fileURLToPath(new URL('../dist/', import.meta.url)) : undefined;
+  backendServer = createApp(database, console, { ...config.auth, webRoot }).listen(0, '127.0.0.1');
   await once(backendServer, 'listening');
-  vite = await createServer({
-    root: fileURLToPath(new URL('../', import.meta.url)),
-    logLevel: 'error',
-    server: {
-      host: '127.0.0.1', port: 0, strictPort: false,
-      proxy: { '/api': { target: `http://127.0.0.1:${backendServer.address().port}`, changeOrigin: false, cookieDomainRewrite: '' } },
-    },
-  });
-  await vite.listen();
-  const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
+  const apiOrigin = `http://127.0.0.1:${backendServer.address().port}`;
+  let origin = apiOrigin;
+  if (!built) {
+    vite = await createServer({
+      root: fileURLToPath(new URL('../', import.meta.url)),
+      logLevel: 'error',
+      server: {
+        host: '127.0.0.1', port: 0, strictPort: false,
+        proxy: { '/api': { target: apiOrigin, changeOrigin: false, cookieDomainRewrite: '' } },
+      },
+    });
+    await vite.listen();
+    origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
+  }
   const client = browserSession(origin);
+  const webMode = built ? 'ze skompilowanego frontendu przez Express' : 'przez proxy Vite';
 
-  step = 'strona i API przez proxy Vite';
+  step = `strona i API ${webMode}`;
   const page = await fetch(origin);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<title>HelpDesk/);
   const categories = await client.request('/categories');
   assert.equal(categories.status, 200);
   assert.deepEqual(categories.data.data, await database.getCategories());
-  console.log('OK: strona HelpDesk i rzeczywiste kategorie Oracle przez proxy Vite.');
+  console.log(`OK: strona HelpDesk i rzeczywiste kategorie Oracle ${webMode}.`);
 
   step = 'rejestracja i logowanie przez frontend';
   assert.equal((await client.request('/auth/me')).status, 401);
@@ -183,7 +190,7 @@ try {
   step = 'wylogowanie przez frontend';
   assert.equal((await client.request('/auth/logout', { method: 'POST', body: {} })).status, 204);
   assert.equal((await client.request('/auth/me', { cookieOverride: authenticatedCookie })).status, 401);
-  console.log('OK: wylogowanie przez Vite usuwa sesję w Oracle.');
+  console.log('OK: wylogowanie usuwa sesję w Oracle.');
 } catch (error) {
   console.error(`Test integracji nie powiódł się: ${step}${error.code ? ` (${error.code})` : ''}.`);
   if (error.code === 'ERR_ASSERTION') console.error(error.message);

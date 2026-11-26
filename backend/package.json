@@ -15,6 +15,7 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate-auth.js",
     "staff:create": "node --env-file-if-exists=.env scripts/create-staff.js",
     "test:oracle": "node --env-file-if-exists=.env scripts/test-oracle-auth.js",
+    "test:performance": "node --env-file-if-exists=.env scripts/test-performance.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

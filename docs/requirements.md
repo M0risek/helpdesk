@@ -72,13 +72,13 @@ Role klientów i pracowników aplikacji nie są rolami umownego zespołu projekt
 | NFR-04 | Zapis zgłoszenia jest atomowy: sprawdzenie wersji/stanu i modyfikacja na jednym połączeniu, COMMIT albo ROLLBACK. Dwa zapisy tej samej wersji dają jeden sukces i jeden konflikt. | Rzeczywisty test równoczesnych zapisów Oracle; istnieje |
 | NFR-05 | Widoki na 1440, 768 i 390 px zachowują dostęp do formularzy i menu bez przewijania strony w poziomie. Podstawowy scenariusz działa w Chrome, Edge i Firefox. | CSS istnieje; ręczne sprawdzenie przeglądarek i szerokości do wykonania |
 | NFR-06 | Formularze mają etykiety, czytelne komunikaty i fokus; funkcje można obsłużyć klawiaturą. Status jest opisany słowem, nie samym kolorem. | Testy DOM częściowo; pełna kontrola ręczna do wykonania |
-| NFR-07 | Plan pomiaru: przy 1000 syntetycznych zgłoszeń i 10 równoczesnych użytkownikach p95 odczytu listy/szczegółów ≤ 2 s, błędy 5xx < 1% w 60 s. Środowisko i obciążenie muszą być opisane. | Cel do weryfikacji w osobnym teście wydajności; nie deklarujemy osiągnięcia |
+| NFR-07 | Przy 1000 syntetycznych zgłoszeń i 10 równoczesnych użytkownikach p95 odczytu listy/szczegółów ≤ 2 s, błędy 5xx < 1% w 60 s. Środowisko i obciążenie muszą być opisane. | Kryterium spełnione w [lokalnym pomiarze](performance.md) z 26.11.2026 |
 | NFR-08 | Nowy komputer odtwarza zależności przez pliki lock i `npm.cmd ci`; kod ma rozdzielone UI, API, reguły i zapytania. | Instrukcje istnieją; odtworzenie na czystym środowisku do odbioru |
 | NFR-09 | Błąd bazy zwraca 503 z ogólnym komunikatem; API nie udaje sukcesu. Błąd zapisu nie usuwa szkicu zgłoszenia. | Testy API i React; istnieją |
 | NFR-10 | Projekt zostaje uruchomiony na docelowym hostingu przez HTTPS, z procedurą CI/CD, kontrolą działania i odtworzenia danych. | Wdrożenie, CI/CD i procedury utrzymania do wykonania |
 | NFR-11 | Wymagania, API, struktura bazy, instrukcja użytkownika/FAQ, konfiguracja i procedury testów/wdrożenia są wersjonowane z kodem i powiązane z kartami Trello. | Dokumentacja częściowa; brakujące elementy w [indeksie](README.md) |
 
-NFR-07 jest proponowanym kryterium dla małego projektu, a nie wartością narzuconą przez PDF ani aktualnym wynikiem pomiaru. Analogicznie lista przeglądarek i szerokości stanowi plan odbioru.
+NFR-07 i lista przeglądarek są kryteriami przyjętymi na potrzeby odbioru projektu. [Wyniki pomiaru](performance.md) podano oddzielnie.
 
 ## Warunki odbioru i zależności
 

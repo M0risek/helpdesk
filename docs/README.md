@@ -1,6 +1,6 @@
 # Dokumentacja projektu HelpDesk
 
-Wersja dokumentacji: 0.7, stan na 22.10.2026. Aplikacja obsługuje klientów i pracowników serwisu komputerowego. Dokumentacja jest rozwijana wraz z projektem; poniższy wykaz pokazuje wykonane elementy i prace pozostałe do zaliczenia.
+Wersja dokumentacji: 0.8, stan na 26.11.2026. Aplikacja obsługuje klientów i pracowników serwisu komputerowego. Poniższy wykaz pokazuje wykonane elementy i prace pozostałe do zaliczenia.
 
 ## Od czego zacząć
 
@@ -17,6 +17,8 @@ Wersja dokumentacji: 0.7, stan na 22.10.2026. Aplikacja obsługuje klientów i p
 | [Uwierzytelnianie i API kont](authentication.md) | Rejestracja, logowanie, cookie, CSRF, role i testy |
 | [Zgłoszenia i API](tickets.md) | CRUD, statusy, przypisanie, wersje, transakcje i wyniki testów |
 | [Odbiór i powiązanie wymagań z testami](acceptance.md) | Macierz wymagań, dowody automatyczne i formularz kontroli ręcznej |
+| [Pomiar wydajności](performance.md) | Powtarzalny test i wynik z 1000 syntetycznych zgłoszeń na Oracle |
+| [Wdrożenie i utrzymanie](deployment.md) | Start z jednego adresu, kontrola wdrożenia, HTTPS, CI i procedury operacyjne |
 | [QA-01: przegląd po przerwie — 22.10.2026](review-2026-10-22.md) | Aktualne wyniki testów i audytu, potwierdzenie GitHuba, poprawka Unicode, dalsze zadania |
 | [Aktualizacja Twojej tablicy Trello](trello.md) | Konkretne istniejące karty, zalecane listy, checklisty i linki do commitów |
 | [Uruchomienie backendu](../backend/README.md) | Konfiguracja środowiska, konta pracowników, sesje, testy |
@@ -30,9 +32,9 @@ Wersja dokumentacji: 0.7, stan na 22.10.2026. Aplikacja obsługuje klientów i p
 | Planowanie i analiza | Dokumenty przygotowane w DOC-01; lider powinien je przeczytać i zatwierdzić jako założenia projektu |
 | Projektowanie | Architektura, UML, ERD i makiety przygotowane; makiety odtwarzają założenia istniejącego interfejsu |
 | Implementacja | Zakończony zakres lokalny APP-01–APP-04: uwierzytelnianie, zgłoszenia, role i Oracle |
-| Testy | 22.10.2026: 29 testów backendu, 22 frontendu, obie integracje z Oracle i build przeszły; podstawowy scenariusz potwierdzony także przez studenta. Pełny odbiór przeglądarkowy i wydajność pozostają do wykonania |
-| Dokumentacja końcowa | DOC-02: instrukcja użytkownika/FAQ, OpenAPI i kolekcja Postmana przygotowane; walidacja i scenariusz 24 żądań/42 asercji przeszły. Pozostają przegląd lidera oraz procedury wdrożenia i utrzymania |
-| Wdrożenie | Docelowy hosting, CI/CD i monitoring do wykonania |
+| Testy | Scenariusz obu ról przeszedł automatycznie w Chrome, Edge i Firefox na trzech szerokościach. Pomiar NFR-07 przeszedł lokalnie 26.11.2026. Pozostaje pełny przegląd wizualny i ręczny odbiór |
+| Dokumentacja końcowa | DOC-02: instrukcja użytkownika/FAQ, OpenAPI i kolekcja Postmana. Dodano procedury wdrożenia i utrzymania. Pozostaje przegląd lidera |
+| Wdrożenie | Przygotowano start UI i API z jednego adresu, kontrolę Oracle i konfigurację CI. Do wykonania: hosting HTTPS, uruchomienie CI na GitHubie i próba procedur operacyjnych |
 | Prezentacja | Demonstracja i materiał do przedstawienia do wykonania |
 
 Dokumenty powstały po rozpoczęciu implementacji. Nie przedstawiamy ich jako historycznie wykonanych przed kodowaniem. Stan bazowy opisuje działający kod i uzgodnione decyzje, a harmonogram pokazuje plan wymagany do zamknięcia całego cyklu projektu.

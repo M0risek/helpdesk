@@ -1,4 +1,6 @@
 import { once } from 'node:events';
+import { access } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { readConfig } from './config.js';
 import { createDatabase } from './database.js';
@@ -20,11 +22,20 @@ async function stop() {
 
 try {
   const config = readConfig();
+  let webRoot;
+  if (process.argv.includes('--serve-web')) {
+    const build = new URL('../../frontend/dist/', import.meta.url);
+    await access(new URL('index.html', build)).catch(() => {
+      throw new Error('Brakuje plików frontendu. Uruchom najpierw npm.cmd run build w katalogu helpdesk.');
+    });
+    webRoot = fileURLToPath(build);
+  }
   database = await createDatabase(config.database);
   await database.verifySchema();
   await database.verifyAuthSchema();
-  server = createApp(database, console, config.auth).listen(config.port, config.host);
+  server = createApp(database, console, { ...config.auth, webRoot }).listen(config.port, config.host);
   await once(server, 'listening');
+  if (webRoot) console.log(`HelpDesk (frontend i API): http://localhost:${config.port}/`);
   console.log(`HelpDesk API działa: http://localhost:${config.port}/api/health`);
   console.log(`Kategorie z Oracle: http://localhost:${config.port}/api/categories`);
   console.log('Zatrzymanie serwera: Ctrl+C.');

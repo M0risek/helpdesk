@@ -37,11 +37,11 @@ Numery zjazdów są numerami etapów z `Projekt.pdf`, s. 5. Nie przypisujemy im 
 | Zjazd | Zakres z materiału | Kamień milowy i dowód | Stan obecny |
 |---|---|---|---|
 | 1–2 | Analiza, SRS, UML, architektura | M1: SRS, plan zespołu, diagramy i decyzje po przeglądzie lidera | Dokumenty uzupełnione teraz w DOC-01; do przeglądu |
-| 3 | UI, makiety, projekt bazy, specyfikacja API | M2: makiety, ERD, model Oracle i projekt tras | Schemat/API są zaimplementowane; makiety, UML i ERD dodane w DOC-01; format API do importu do uzupełnienia |
+| 3 | UI, makiety, projekt bazy, specyfikacja API | M2: makiety, ERD, model Oracle i projekt tras | DOC-01 zawiera makiety, UML i ERD. DOC-02 zawiera OpenAPI i kolekcję Postmana do importu |
 | 4–5 | Frontend i baza, modele oraz CRUD | M3: klient dodaje, odczytuje, zmienia i usuwa nowe zgłoszenie | Kod APP-03/APP-04 i Oracle istnieją; kontrola ręczna do wykonania |
 | 6 | Backend, uwierzytelnianie, logika, integracja | M4: klient/pracownik obsługują wspólne zgłoszenie | APP-01–APP-04 i test integracyjny wykonane; odbiór ręczny do wykonania |
-| 7 | Testy jednostkowe, integracyjne, wydajności i bezpieczeństwa | M5: raport testów, ręczny odbiór, pomiary i poprawki | 29 + 20 testów i integracja przeszły; przeglądarki, wydajność i pełny przegląd bezpieczeństwa do wykonania |
-| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | Do wykonania |
+| 7 | Testy jednostkowe, integracyjne, wydajności i bezpieczeństwa | M5: raport testów, ręczny odbiór, pomiary i poprawki | 30 testów backendu i 22 frontendu, integracje Oracle i [lokalny pomiar wydajności](performance.md) przeszły. Zakres dalej do odbioru w [protokole](acceptance.md) |
+| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | [Lokalna próba wydania](deployment.md) przeszła. Konfiguracja CI przygotowana. Do wykonania: hosting HTTPS, pierwszy przebieg CI na GitHubie i odtworzenie kopii |
 | 9 | Prezentacja i pełna dokumentacja | M7: demonstracja, dokumentacja i podsumowanie procesu | Do wykonania |
 
 M1/M2 są uzupełniane po implementacji. Zachowujemy rzeczywistą historię commitów, a nie datujemy dokumentów wstecz. Na zjeździe pokazujemy aktualny stan, braki i plan ich zamknięcia.

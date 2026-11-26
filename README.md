@@ -24,7 +24,7 @@ Frontend React zawiera formularze rejestracji i logowania, pulpity klienta i pra
 
 Klient może zmieniać zgłoszenie do rozpoczęcia obsługi. Pracownik prowadzi je kolejno przez statusy „Nowe”, „W trakcie” i „Zamknięte”. Zapis sprawdza aktualną wersję zgłoszenia.
 
-W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. DOC-02 dodaje instrukcję użytkownika z FAQ, OpenAPI i kolekcję Postmana; scenariusz 24 żądań i 42 asercji przeszedł z rzeczywistym Oracle. Dokumenty są przygotowane do przeglądu. Kolejne prace to pełny odbiór przeglądarkowy, testy wydajności oraz wdrożenie/CI/CD i procedury utrzymania.
+W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. DOC-02 dodaje instrukcję użytkownika z FAQ, OpenAPI i kolekcję Postmana; scenariusz 24 żądań i 42 asercji przeszedł z rzeczywistym Oracle. Dokumenty są przygotowane do przeglądu. Główny scenariusz przeszedł w Chrome, Edge i Firefox. Lokalny pomiar odczytów spełnił NFR-07. Przygotowano start z jednego adresu, kontrolę wdrożenia i konfigurację CI. Do odbioru pozostaje pełny przegląd wizualny oraz próba na hostingu HTTPS.
 
 ## Uruchomienie na komputerze projektu
 
@@ -61,7 +61,7 @@ npm.cmd --prefix frontend run test:integration
 npm.cmd run build
 ```
 
-Frontend: 22 testy komponentów i komunikacji API. Backend: 29 testów uwierzytelniania, reguł i API. Test integracyjny uruchamia własne serwery na wolnych portach i sprawdza przepływ frontend → backend → Oracle, w tym CRUD, uprawnienia, filtry i równoczesny zapis; tworzy i usuwa wyłącznie własne zgłoszenia, konta oraz sesje testowe.
+Frontend: 22 testy komponentów i komunikacji API. Backend: 30 testów uwierzytelniania, reguł, API i serwowania frontendu. Test integracyjny uruchamia własne serwery na wolnych portach i sprawdza przepływ frontend → backend → Oracle, w tym CRUD, uprawnienia, filtry i równoczesny zapis; tworzy i usuwa wyłącznie własne zgłoszenia, konta oraz sesje testowe.
 
 Testy komponentów korzystają z DOM w jsdom. Test integracyjny działa przez HTTP. Wygląd na komputerze i telefonie wymaga jeszcze ręcznej kontroli w przeglądarce, zgodnie z protokołem odbioru.
 
@@ -78,6 +78,8 @@ Ponowna kontrola 22.10.2026: testy, obie integracje Oracle i build przeszły; au
 - [Architektura i ERD](docs/architecture.md)
 - [Makiety interfejsu](docs/wireframes.md)
 - [Macierz testów i odbiór ręczny](docs/acceptance.md)
+- [Pomiar wydajności na Oracle](docs/performance.md)
+- [Próba wdrożenia, hosting i utrzymanie](docs/deployment.md)
 - [Aktualizacja obecnych kart Trello i commit DOC-01](docs/trello.md)
 - [Baza danych i skrypty SQL](database/README.md)
 - [Backend: konfiguracja, uruchomienie i API](backend/README.md)

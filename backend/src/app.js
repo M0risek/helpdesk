@@ -1,6 +1,7 @@
 import express from 'express';
 import session from 'express-session';
 import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import { createAuthRouter, requireUser, requireStaff } from './auth.js';
 import { HttpError } from './errors.js';
 import { OracleSessionStore, SESSION_COOKIE, SESSION_DURATION_MS } from './session-store.js';
@@ -10,6 +11,16 @@ export function createApp(database, logger = console, options = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (options.trustProxy) app.set('trust proxy', options.trustProxy);
+  if (options.webRoot) {
+    app.use((req, res, next) => {
+      res.set({
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'same-origin',
+      });
+      next();
+    });
+  }
   app.use('/api/tickets', express.json({ limit: '32kb' }));
   app.use(express.json({ limit: '16kb' }));
 
@@ -48,9 +59,20 @@ export function createApp(database, logger = console, options = {}) {
     res.json({ data: await database.getStaffSummary() });
   });
 
-  app.use((req, res) => {
+  const apiNotFound = (req, res) => {
     res.status(404).json({ error: 'NOT_FOUND', message: 'Nie znaleziono takiego adresu API.' });
-  });
+  };
+  if (options.webRoot) {
+    app.use('/api', apiNotFound);
+    app.get('/', (req, res) => {
+      res.set('Cache-Control', 'no-cache');
+      res.sendFile(join(options.webRoot, 'index.html'));
+    });
+    app.use(express.static(options.webRoot, { index: false, redirect: false, dotfiles: 'ignore' }));
+    app.use((req, res) => res.status(404).type('text').send('Nie znaleziono strony.'));
+  } else {
+    app.use(apiNotFound);
+  }
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

@@ -1,6 +1,6 @@
 # Odbiór i powiązanie wymagań z testami
 
-Stan 22.10.2026. Ta macierz łączy [SRS](requirements.md), istniejący kod i dowody APP-04/QA-01. Testy automatyczne ponownie przeszły 22.10.2026; frontend ma dwa dodatkowe testy Unicode. Student potwierdził podstawowy scenariusz obu ról, a pełny protokół ręczny pozostaje do uzupełnienia. Szczegóły i ograniczenia: [raport QA-01](review-2026-10-22.md).
+Stan 26.11.2026. Ta macierz łączy [SRS](requirements.md), kod i dowody z testów. Student potwierdził podstawowy scenariusz obu ról. W [przeglądzie QA-01](review-2026-10-22.md) zapisano poprawkę Unicode. Najnowsza kontrola objęła scenariusz przeglądarkowy, pomiar wydajności i próbę uruchomienia skompilowanej aplikacji.
 
 ## Dowody automatyczne
 
@@ -13,6 +13,28 @@ Stan 22.10.2026. Ta macierz łączy [SRS](requirements.md), istniejący kod i do
 | A5 | Produkcyjny build frontendu; przeszedł | `npm.cmd run build` |
 
 Testy A1/A2 korzystają z danych testowych i nie potwierdzają łączności z rzeczywistą bazą. A3/A4 tworzą i sprzątają wyłącznie własne rekordy w lokalnym schemacie. Wyniki, zakres i ograniczenia: [tickets.md](tickets.md#sprawdzenie), [backend/README.md](../backend/README.md#testy). Build nie potwierdza zdalnego wdrożenia. Nie wpisujemy nazwiska fikcyjnego testera ani zmyślonej daty odbioru.
+
+## Test przeglądarkowy z 26.11.2026
+
+Playwright uruchomił skompilowaną aplikację z Express i lokalnym Oracle na Windows 11. W każdej próbie klient zalogował się i dodał zgłoszenie. Osobna sesja pracownika przypisała je, rozpoczęła i zakończyła obsługę. Po odświeżeniu klient widział zamknięte zgłoszenie. Test użył klawiatury do pominięcia nawigacji i wysyłania formularzy, sprawdził fokus pierwszego błędnego pola oraz brak przewijania całej strony w poziomie na sprawdzonych widokach.
+
+| Przeglądarka | 1440 px | 768 px | 390 px |
+|---|---|---|---|
+| Chrome 158.0.8127.88 | OK | OK | OK |
+| Edge 158.0.4370.33 | OK | OK | OK |
+| Firefox 159.0, wersja Playwright | OK | OK | OK |
+
+W tym samym cyklu przeszło 30 testów backendu, 22 testy frontendu, build, integracja przez Vite, integracja skompilowanej wersji i test sesji Oracle. Uruchomiono też [kontrolę lokalnego wydania](deployment.md) oraz [pomiar wydajności](performance.md). Nawigacja po wszystkich ekranach, wygląd, kontrast i obsługa pełnego przebiegu wyłącznie klawiaturą pozostają częścią odbioru ręcznego.
+
+Przygotuj lokalny Oracle, zainstaluj zależności projektu oraz Chrome i Edge. Polecenia z katalogu `helpdesk`:
+
+```powershell
+npm.cmd --prefix frontend exec -- playwright install firefox
+npm.cmd run build
+npm.cmd --prefix frontend run test:browser
+```
+
+Na końcu polecenia testu możesz podać `-- chrome`, `-- edge` lub `-- firefox`, żeby uruchomić jedną przeglądarkę. Skrypt po teście usuwa przygotowane przez siebie dane.
 
 ## Macierz funkcji
 
@@ -43,11 +65,11 @@ Pliki testów są dowodem wykonywalnym. Nazwy FR pochodzą z SRS; wcześniejsze 
 |---|---|---|
 | NFR-01–03 | Testy sesji, CSRF, uprawnień, scrypt, walidacji, bindów i limitu istnieją | Przejrzeć konfigurację produkcyjną i raport bezpieczeństwa; wynik testów nie jest pełnym audytem |
 | NFR-04 | Równoczesny zapis w Oracle sprawdzony w A3 | Ręczny scenariusz dwóch kart M07 |
-| NFR-05–06 | Style responsywne i testy DOM istnieją | M09 w Chrome, Edge i Firefox; klawiatura, fokus, szerokości |
-| NFR-07 | Brak pomiaru obciążenia | Syntetyczne dane, środowisko, 10 użytkowników/60 s, p95 i błędy według SRS; osobny raport |
+| NFR-05–06 | Główny scenariusz, trzy szerokości i podstawowe testy klawiatury przeszły w Chrome, Edge i Firefox | M09: ręcznie przejrzeć wygląd i wykonać pełny przebieg klawiaturą |
+| NFR-07 | Lokalny [pomiar wydajności](performance.md) z 26.11.2026 spełnił kryterium | Powtórzyć na środowisku docelowym, jeśli ma stanowić podstawę oceny jego wydajności |
 | NFR-08 | Pliki lock i instrukcje istnieją | Odtworzenie na czystym środowisku i zapis wyniku |
 | NFR-09 | Błędy API i zachowanie szkicu sprawdzone | M08; bez celowego zatrzymywania usług innych zajęć |
-| NFR-10 | Brak zdalnego wdrożenia | Hosting, HTTPS, CI/CD, kontrola działania, kopia/odtworzenie |
+| NFR-10 | Start z jednego adresu, kontrola wdrożenia i konfiguracja CI przygotowane w repozytorium | [Wdrożenie HTTPS](deployment.md), potwierdzenie CI i próba kopii/odtworzenia |
 | NFR-11 | SRS/UML/ERD/plan, instrukcja użytkownika/FAQ oraz OpenAPI i kolekcja Postmana istnieją; [sprawdzenie DOC-02](api/verification.md) przeszło | Przegląd instrukcji przez lidera, procedury wdrożenia/utrzymania i aktualizacja Trello |
 
 ## Protokół ręczny do wypełnienia

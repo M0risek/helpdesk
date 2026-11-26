@@ -8,7 +8,10 @@
   },
   "scripts": {
     "dev": "concurrently --kill-others --names API,WEB --prefix-colors green,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start -- --serve-web",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "check:deployment": "node scripts/check-deployment.mjs"
   },
   "devDependencies": {
     "concurrently": "10.0.6"

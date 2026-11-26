@@ -11,7 +11,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:integration": "node scripts/check-integration.js"
+    "test:integration": "node scripts/check-integration.js",
+    "test:integration:built": "node scripts/check-integration.js --built",
+    "test:browser": "node scripts/check-browser.js"
   },
   "dependencies": {
     "bootstrap": "5.3.8",
@@ -23,6 +25,7 @@
     "@testing-library/user-event": "14.6.7",
     "@vitejs/plugin-react": "6.1.2",
     "jsdom": "30.1.2",
+    "playwright": "1.65.1",
     "vite": "8.3.4",
     "vitest": "5.0.4"
   }
