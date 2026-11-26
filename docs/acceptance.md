@@ -36,6 +36,20 @@ npm.cmd --prefix frontend run test:browser
 
 Na końcu polecenia testu możesz podać `-- chrome`, `-- edge` lub `-- firefox`, żeby uruchomić jedną przeglądarkę. Skrypt po teście usuwa przygotowane przez siebie dane.
 
+## Odbiór zdalny przez ngrok (DEP-02)
+
+26.11.2026 sprawdzono aplikację w wersji `e557b0e` na Windows z lokalnym Oracle. Ngrok 3.39.13 udostępniał frontend i API pod chronionym adresem HTTPS. Próba automatyczna korzystała z publicznego adresu oraz dwóch tymczasowych kont HelpDesk.
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Wywołanie API bez hasła do pokazu | HTTP 401 i komunikat uwierzytelnienia Basic |
+| Strona, API i `/api/health/database` po przejściu bramki | HTTP 200. Oracle odpowiada |
+| Logowanie klienta i pracownika w osobnych sesjach | OK. Ciasteczka sesji mają `Secure`, `HttpOnly` i `SameSite=Lax` |
+| Zgłoszenie zapisane przez klienta, przypisane i zamknięte przez pracownika | OK. Klient odczytał status „Zamknięte” i aktualną wersję po ponownym pobraniu |
+| Wylogowanie obu ról | OK. Odczyt profilu ponownie wymaga zalogowania |
+
+Po próbie usunięto utworzone w niej konta, zgłoszenie i sesje. Student potwierdził też logowanie do HelpDesk przez ngrok w Chrome. Do odbioru ręcznego pozostaje powtórzenie pełnego scenariusza klienta i pracownika w przeglądarce na drugim urządzeniu. [Instrukcja pokazu](deployment.md#zdalny-pokaz-przez-ngrok-dep-02).
+
 ## Macierz funkcji
 
 Pliki testów są dowodem wykonywalnym. Nazwy FR pochodzą z SRS; wcześniejsze ZG-01–ZG-08 w `tickets.md` odpowiadają FR-06–FR-12/FR-15.

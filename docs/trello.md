@@ -22,7 +22,7 @@ Zielony znacznik i pełna checklista oznaczają wykonane punkty, ale nie przenos
 | **1. Przegląd projektu graficznego** | Do wykonania, 0/2 | Po rozpoczęciu przeglądu przenieś „W trakcie”; zobacz makiety i aplikację, zapisz uwagi. Nie zaznaczaj wykonania samego przeglądu przed przeczytaniem. |
 | **4. Testowanie w przeglądarkach** | Do wykonania, 0/2 | Pozostaw; wykonaj Chrome/Firefox/Edge oraz kontrolę mobilną M09. Testy jsdom/HTTP tego nie zastępują. |
 | **5. Zgłoszenie zadania na GitHubie** | Do wykonania, 0/1 | Sprawdź **Push origin** i obecność commitów na stronie repozytorium. Zaznacz/przenieś dopiero po potwierdzeniu wysłania. Jeżeli własna checklista wymaga Issue, utwórz również odpowiednie zgłoszenie. |
-| **9. Wdrożenie na środowisko testowe** | Do wykonania, 0/1 | Pozostaw do wykonania: zdalne UI, API, Oracle i HTTPS. Lokalny `npm.cmd run dev` nie kończy tej karty. |
+| **9. Wdrożenie na środowisko testowe** | Do wykonania, 0/1 | Po wdrożeniu pokazu przez ngrok uzupełnij tę kartę według [instrukcji DEP-02](#zdalny-pokaz-przez-ngrok-dep-02). |
 
 Nie znamy tekstu wszystkich checklist ze zrzutu, dlatego nie przypisujemy im automatycznie procentów ukończenia. Linki i wyniki mają odpowiadać temu, co faktycznie zawiera dana karta.
 
@@ -133,3 +133,24 @@ Checklista:
 - [ ] Commit DOC-02 wysłany i adres dołączony do karty.
 
 Proponowany opis commita: **DOC-02: Dodano instrukcję użytkownika i dokumentację API**. Po **Commit → Push origin** skopiuj adres nowego commita i dodaj go do tej karty. Po rzeczywistym przeglądzie i ewentualnych poprawkach przenieś ją do „Gotowe”. Przygotowanie DOC-02 nie zastępuje osobnej karty pełnego testu przeglądarkowego ani wdrożenia.
+
+## Zdalny pokaz przez ngrok (DEP-02)
+
+Otwórz istniejącą kartę **9. Wdrożenie na środowisko testowe** i przenieś ją do **Do sprawdzenia**. Uzupełnij opis i obecną listę zadań o brakujące pozycje.
+
+Opis do wklejenia:
+
+```text
+HelpDesk jest dostępny przez chroniony adres HTTPS w ngrok podczas pracy komputera projektu. Oracle działa lokalnie. Test z 26.11.2026 potwierdził blokadę bez hasła, logowanie klienta i pracownika oraz utworzenie, przyjęcie i zamknięcie zgłoszenia. Klient odczytał status „Zamknięte”. Instrukcja uruchomienia i protokół testu są w folderze docs na GitHubie.
+```
+
+- [x] Uruchomiono chroniony link HTTPS i sprawdzono dostęp bez hasła.
+- [x] Sprawdzono frontend, API i połączenie z Oracle przez link.
+- [x] Przetestowano utworzenie, przyjęcie i zamknięcie zgłoszenia na dwóch kontach testowych.
+- [x] Zapisano instrukcję uruchomienia i wynik próby w dokumentacji.
+- [ ] Wykonano ręczny pokaz obu ról w przeglądarce na drugim urządzeniu i zapisano wynik.
+- [ ] Dołączono link do opublikowanego commita DEP-02.
+
+Jeśli dotychczasowy punkt łączy wybór platformy z automatycznym wdrażaniem, dopisz informację o ręcznym uruchomieniu ngrok. Automatyczne wdrażanie pozostaje w planie prac. Na karcie i w publicznym repozytorium umieszczaj wyłącznie informacje o wyniku i link do dokumentacji. Dane dostępowe do pokazu przekaż osobie odbierającej prywatnie.
+
+Tytuł commita: **DEP-02: Udokumentowano zdalny pokaz HelpDesk przez ngrok**. Po **Push origin** dodaj adres konkretnego commita jako załącznik do karty nr 9.

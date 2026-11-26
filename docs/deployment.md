@@ -32,7 +32,63 @@ npm.cmd --prefix frontend run test:integration:https
 
 Test startuje Express w trybie produkcyjnym za lokalnym proxy HTTPS. Certyfikat ma adres `127.0.0.1` i jest zaufany wyłącznie w procesie testu. Oba serwery słuchają lokalnie i kończą pracę po zakończeniu próby. Skrypt korzysta z istniejącego pliku konfiguracji Oracle, tworzy własne dane i usuwa je po teście. [Zaufanie do certyfikatów w Node.js](https://nodejs.org/api/tls.html#tlssetdefaultcacertificatescerts).
 
-Próba przeszła na lokalnym Oracle. Przez HTTPS pobrano stronę, plik JavaScript, odpowiedzi API i kategorie. Ciasteczka sesji miały `Secure`, `HttpOnly` i `SameSite=Lax`. Test potwierdził rejestrację, logowanie, obsługę i zamknięcie zgłoszenia, uprawnienia obu ról oraz wylogowanie. Weryfikacja publicznego certyfikatu i dostępności spoza komputera projektu należy do próby na hostingu.
+Próba przeszła na lokalnym Oracle. Przez HTTPS pobrano stronę, plik JavaScript, odpowiedzi API i kategorie. Ciasteczka sesji miały `Secure`, `HttpOnly` i `SameSite=Lax`. Test potwierdził rejestrację, logowanie, obsługę i zamknięcie zgłoszenia, uprawnienia obu ról oraz wylogowanie. Wynik próby z publicznym adresem HTTPS zapisano w [protokole DEP-02](acceptance.md#odbiór-zdalny-przez-ngrok-dep-02).
+
+## Zdalny pokaz przez ngrok (DEP-02)
+
+Ngrok udostępnia chroniony adres HTTPS do Express na `127.0.0.1:3001`. Ten sam adres obsługuje frontend i API. Baza Oracle działa lokalnie, a jej port jest dostępny dla aplikacji na komputerze projektu. Adres demonstracyjny działa podczas pracy komputera, Oracle, HelpDesk i agenta ngrok.
+
+1. Przygotuj Oracle i lokalny `backend/.env` zgodnie z [instrukcją bazy](../database/README.md). W PowerShellu w katalogu `helpdesk` zbuduj i uruchom aplikację.
+
+   ```powershell
+   npm.cmd run build
+   $env:NODE_ENV = 'production'
+   $env:HOST = '127.0.0.1'
+   $env:PORT = '3001'
+   $env:TRUST_PROXY = '1'
+   npm.cmd start
+   ```
+
+2. W drugim PowerShellu w katalogu `helpdesk` sprawdź frontend, API i Oracle poleceniem `npm.cmd run check:deployment -- http://127.0.0.1:3001/`.
+3. Połącz agenta ngrok ze swoim kontem, zapisując authtoken w lokalnej konfiguracji agenta. Utwórz plik `helpdesk-traffic-policy.json` poza repozytorium. W poniższym wzorze zastąp `UNIKALNE_HASLO_DO_POKAZU` własnym długim, losowym hasłem.
+
+   ```json
+   {
+     "on_http_request": [
+       {
+         "actions": [
+           {
+             "type": "basic-auth",
+             "config": {
+               "credentials": ["pokaz:UNIKALNE_HASLO_DO_POKAZU"],
+               "enforce": true
+             }
+           },
+           {
+             "type": "remove-headers",
+             "config": { "headers": ["authorization", "x-forwarded-proto"] }
+           },
+           {
+             "type": "add-headers",
+             "config": { "headers": { "x-forwarded-proto": "${req.url.scheme}" } }
+           }
+         ]
+       }
+     ]
+   }
+   ```
+
+   Bramka sprawdza hasło przed przekazaniem ruchu. Następnie usuwa z żądania dane bramki i przekazuje Express schemat połączenia z adresu żądania. Dzięki temu Express ustawia ciasteczko sesji `Secure` przy ruchu HTTPS.
+
+4. Uruchom tunel, podając nazwę domeny z panelu ngrok. Polecenie zakłada wersję przenośną agenta i plik polityki w `tmp/ngrok` obok folderu repozytorium. Uruchom je z folderu `Projekt`.
+
+   ```powershell
+   .\tmp\ngrok\ngrok.exe http http://127.0.0.1:3001 --url https://ADRES-Z-PANELU.ngrok-free.dev --traffic-policy-file .\tmp\ngrok\helpdesk-traffic-policy.json --inspect=false
+   ```
+
+5. Otwórz przypisany adres w przeglądarce. W pierwszym oknie wpisz `pokaz` i hasło do pokazu. W aplikacji użyj konta klienta lub pracownika. Na tym samym adresie można sprawdzić `/api/health` i `/api/health/database`. Po pokazie zatrzymaj tunel przez **Ctrl+C** w jego terminalu. Jeśli wystąpi problem z dostępem przez Internet, pokaz na komputerze projektu można przeprowadzić według [instrukcji uruchomienia lokalnego](#próba-na-własnym-komputerze).
+
+Hasło do pokazu, authtoken, hasła do Oracle i kont HelpDesk trzymaj w konfiguracji lokalnej. Osobie odbierającej pokaz przekaż adres i dane dostępowe prywatnie. Obecny proces demonstracyjny uruchamiany jest ręcznie. GitHub Actions wykonuje testy i build po zmianach w repozytorium.
 
 ## Pierwszy start na hostingu
 

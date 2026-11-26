@@ -41,7 +41,7 @@ Numery zjazdów są numerami etapów z `Projekt.pdf`, s. 5. Nie przypisujemy im 
 | 4–5 | Frontend i baza, modele oraz CRUD | M3: klient dodaje, odczytuje, zmienia i usuwa nowe zgłoszenie | Kod APP-03/APP-04 i Oracle istnieją; kontrola ręczna do wykonania |
 | 6 | Backend, uwierzytelnianie, logika, integracja | M4: klient/pracownik obsługują wspólne zgłoszenie | APP-01–APP-04 i test integracyjny wykonane; odbiór ręczny do wykonania |
 | 7 | Testy jednostkowe, integracyjne, wydajności i bezpieczeństwa | M5: raport testów, ręczny odbiór, pomiary i poprawki | 30 testów backendu i 22 frontendu, integracje Oracle i [lokalny pomiar wydajności](performance.md) przeszły. Zakres dalej do odbioru w [protokole](acceptance.md) |
-| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | [Lokalna próba HTTPS](deployment.md#próba-produkcyjna-przez-lokalne-https) przeszła. Kontrola commita `9522c09` na GitHubie jest zielona. Do wykonania: zdalny hosting i odtworzenie kopii |
+| 8 | Wdrożenie, hosting, CI/CD | M6: dostępna aplikacja, działający pipeline i instrukcja wdrożenia | [Zdalny pokaz HTTPS przez ngrok](deployment.md#zdalny-pokaz-przez-ngrok-dep-02) i test obu ról przeszły. Kontrola commita `9522c09` na GitHubie jest zielona. Pozostają ręczna próba na drugim urządzeniu, automatyczne wdrażanie i odtworzenie kopii |
 | 9 | Prezentacja i pełna dokumentacja | M7: demonstracja, dokumentacja i podsumowanie procesu | Do wykonania |
 
 M1/M2 są uzupełniane po implementacji. Zachowujemy rzeczywistą historię commitów, a nie datujemy dokumentów wstecz. Na zjeździe pokazujemy aktualny stan, braki i plan ich zamknięcia.
@@ -55,7 +55,7 @@ Poniżej podano **proponowane terminy własnej pracy**, nie potwierdzone terminy
 | Do 19.10.2026 | Przejrzeć DOC-01, uporządkować Trello, wykonać ręczny scenariusz klient/pracownik | 3–5 h | Spójne dokumenty, zapis odbioru i aktualne karty |
 | Do 02.11.2026 | Specyfikacja API do importu, instrukcja użytkownika/FAQ, procedury deweloperskie | 4–6 h | Dokumentacja funkcji i środowiska z działającymi przykładami |
 | Do 16.11.2026 | Testy Chrome/Edge/Firefox, dostępność, bezpieczeństwo, pomiary wydajności i poprawki | 5–8 h | Raport środowiska/wyników; kryteria odbioru spełnione lub udokumentowane poprawki |
-| Do 30.11.2026 | Wybrać hosting zgodny z dostępem do Oracle i uruchomić środowisko testowe | 4–8 h | Zdalny scenariusz obu ról działa przez HTTPS |
+| Do 30.11.2026 | Uruchomić zdalny dostęp do środowiska testowego i odebrać pokaz z Oracle | 4–8 h | Zdalny scenariusz obu ról przeszedł automatycznie 26.11.2026. Do potwierdzenia pokaz na drugim urządzeniu |
 | Do 14.12.2026 | CI/CD, konfiguracja produkcyjna, monitoring, kopia/odtworzenie i rollback | 4–8 h | Wdrożenie da się odtworzyć z repozytorium i opisanych sekretów |
 | Do 04.01.2027 | Pełny przegląd projektu i dokumentacji, przygotowanie demonstracji | 3–5 h | Brak nieopisanych braków; materiał do prezentacji |
 | Do 11.01.2027 | Próba prezentacji, poprawki, wersja do oddania | 2–4 h | Gotowość przed możliwym terminem w połowie stycznia |

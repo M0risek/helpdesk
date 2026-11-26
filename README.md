@@ -24,7 +24,9 @@ Frontend React zawiera formularze rejestracji i logowania, pulpity klienta i pra
 
 Klient może zmieniać zgłoszenie do rozpoczęcia obsługi. Pracownik prowadzi je kolejno przez statusy „Nowe”, „W trakcie” i „Zamknięte”. Zapis sprawdza aktualną wersję zgłoszenia.
 
-W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. DOC-02 dodaje instrukcję użytkownika z FAQ, OpenAPI i kolekcję Postmana; scenariusz 24 żądań i 42 asercji przeszedł z rzeczywistym Oracle. Dokumenty są przygotowane do przeglądu. Główny scenariusz przeszedł w Chrome, Edge i Firefox. Lokalny pomiar odczytów spełnił NFR-07. Przygotowano start z jednego adresu, kontrolę wdrożenia i konfigurację CI. Do odbioru pozostaje pełny przegląd wizualny oraz próba na hostingu HTTPS.
+W DOC-01 dodano SRS, przypadki użycia, UML, architekturę, ERD, makiety, plan zespołu umownego ze studentem jako liderem i harmonogram 9 zjazdów. DOC-02 dodaje instrukcję użytkownika z FAQ, OpenAPI i kolekcję Postmana; scenariusz 24 żądań i 42 asercji przeszedł z rzeczywistym Oracle. Dokumenty są przygotowane do przeglądu. Główny scenariusz przeszedł w Chrome, Edge i Firefox. Lokalny pomiar odczytów spełnił NFR-07. Przygotowano start z jednego adresu, kontrolę wdrożenia i konfigurację CI.
+
+W DEP-02 sprawdzono [zdalny pokaz przez ngrok](docs/deployment.md#zdalny-pokaz-przez-ngrok-dep-02). Przez chroniony adres HTTPS potwierdzono logowanie obu ról i pełny cykl zgłoszenia w Oracle. Do odbioru pozostaje pełny przegląd wizualny i powtórzenie pokazu w przeglądarce na drugim urządzeniu.
 
 ## Uruchomienie na komputerze projektu
 
